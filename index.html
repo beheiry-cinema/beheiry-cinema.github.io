@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>البحيري لتحميل الأفلام والمسلسلات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #090c10;
+      --bg-card: #121722;
+      --bg-glass: rgba(18, 23, 34, 0.94);
+      --primary: #e50914;
+      --primary-hover: #ff1e29;
+      --accent: #f5c518;
+      --success: #10b981;
+      --info: #3b82f6;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #232c3d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 5%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .brand-title span {
+      color: var(--primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-actions .btn {
+      white-space: nowrap;
+    }
+
+    .search-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 8px;
+      width: 240px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-download {
+      background: var(--success);
+      color: #052016;
+    }
+
+    .btn-download:hover {
+      background: #34d399;
+    }
+
+    .btn-edit {
+      background: var(--info);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      background: #1a2232;
+    }
+
+    .hero-main {
+      background: radial-gradient(circle at top center, #23111c 0%, var(--bg-main) 75%);
+      padding: 34px 5% 26px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-main h1 {
+      font-size: 2.1rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .hero-main p {
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .mood-panel {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      text-align: right;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .filter-group select,
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .mood-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .container {
+      padding: 26px 5%;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .section-header h2 {
+      font-size: 1.3rem;
+      border-right: 4px solid var(--primary);
+      padding-right: 12px;
+    }
+
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.25s, border-color 0.25s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+    }
+
+    .poster-wrapper {
+      position: relative;
+      height: 290px;
+      background: #141a26;
+      overflow: hidden;
+    }
+
+    .poster-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge-top {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(9, 12, 16, 0.9);
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-type {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--primary);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .card-body {
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .card-actions-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .card-actions-row .btn {
+      flex: 1;
+      padding: 7px 8px;
+      font-size: 0.82rem;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 860px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px;
+      position: relative;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      background: var(--bg-main);
+      color: #fff;
+      border: 1px solid var(--border);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .video-container {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .alert-box {
+      background: rgba(245, 197, 24, 0.14);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    /* ===== تعديلات ===== */
+    header {
+      padding: 8px 4%;
+      gap: 8px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      line-height: 1.35;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .nav-actions {
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .nav-actions .btn {
+      padding: 7px 10px;
+      font-size: 0.78rem;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+    }
+
+    .poster-wrapper {
+      cursor: pointer;
+    }
+
+    .card-title {
+      background: none;
+      border: 0;
+      padding: 0;
+      width: 100%;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .card-title:hover {
+      color: var(--primary-hover);
+    }
+
+    body:not(.owner-mode) .owner-only {
+      display: none !important;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .url-line {
+      display: none;
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: left;
+      word-break: break-all;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      margin-top: 10px;
+    }
+
+    .owner-gate {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 5, 8, 0.78);
+      z-index: 400;
+    }
+
+    .owner-gate.active {
+      display: flex;
+    }
+
+    .owner-gate-box {
+      width: min(360px, 100%);
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg-card);
+    }
+
+    .owner-gate-box h3 {
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+
+    .owner-gate-box p {
+      margin-bottom: 12px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .owner-gate-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      letter-spacing: 0.35em;
+      text-align: center;
+    }
+
+    .owner-gate-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .owner-gate-error {
+      min-height: 18px;
+      margin-top: 8px;
+      color: #ff8080;
+      font-size: 0.8rem;
+      margin-bottom: 0;
+    }
+    /* مساحة آمنة تحت الصفحة عشان شارة الاستضافة ما تغطيش زرار */
+    html {
+      scroll-padding-bottom: 130px;
+    }
+
+    body {
+      padding-bottom: 104px;
+    }
+
+    .pagination {
+      padding-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand-title" id="brandTitle"><span>البحيري</span> لتحميل الأفلام والمسلسلات</div>
+      <div class="nav-actions">
+        <button class="btn btn-secondary" onclick="toggleWatchlistView()" id="watchlistBtn">قائمتي (0)</button>
+      </div>
+    </div>
+    <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن فيلم أو مسلسل..." />
+  </header>
+
+  <section class="hero-main">
+    <h1>البحيري لتحميل الأفلام والمسلسلات</h1>
+    <p>مكتبة أفلام ومسلسلات مصرية — اختار مزاجك والوقت اللي عندك، وشوف التريلر الرسمي لكل عمل</p>
+
+    <div class="mood-panel">
+      <div class="filter-group">
+        <label>1. المزاج</label>
+        <select id="moodFilter">
+          <option value="all">كل الأجواء</option>
+          <option value="comedy">كوميدي وخفيف</option>
+          <option value="action">أكشن وإثارة</option>
+          <option value="drama">دراما وإنسانيات</option>
+          <option value="mystery">غموض وتشويق</option>
+          <option value="classic">كلاسيكيات</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>2. الوقت المتاح</label>
+        <select id="timeFilter">
+          <option value="all">أي مدة</option>
+          <option value="short">أقل من 105 دقيقة</option>
+          <option value="medium">105 - 140 دقيقة</option>
+          <option value="series">مسلسل</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>3. النوع</label>
+        <select id="typeFilter">
+          <option value="all">أفلام ومسلسلات</option>
+          <option value="movie">أفلام مصرية</option>
+          <option value="series">مسلسلات مصرية</option>
+        </select>
+      </div>
+
+      <div class="mood-actions">
+        <button class="btn" onclick="applyFilters(1)">اعرض النتائج</button>
+        <button class="btn btn-secondary" onclick="resetFilters()">إعادة ضبط</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="section-header">
+      <h2 id="sectionTitle">البحيري لتحميل الأفلام والمسلسلات</h2>
+      <span id="resultsCount" style="color: var(--accent); font-weight: 700; font-size: 0.92rem;"></span>
+    </div>
+
+    <div class="movies-grid" id="moviesGrid"></div>
+    <div class="pagination" id="paginationBar"></div>
+  </main>
+
+  <!-- نافذة العمل -->
+  <div class="modal-overlay" id="playerModal">
+    <div class="modal-box">
+      <button class="close-modal" onclick="closePlayerModal()">✕</button>
+      <h2 id="modalTitle"></h2>
+      <p id="modalMeta" style="color: var(--text-muted); font-size: 0.85rem;"></p>
+
+      <div id="playerAlert" class="alert-box"></div>
+
+      <div class="modal-actions">
+        <a id="modalTrailerLink" class="btn" href="#" target="_blank" rel="noopener noreferrer">▶ شوف التريلر الرسمي</a>
+        <span id="ownerEditSlot"></span>
+      </div>
+
+      <p id="currentVideoUrlLabel" class="url-line" dir="ltr"></p>
+
+      <p id="modalDesc" style="color: #d1d5db; font-size: 0.95rem; margin-top: 12px;"></p>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة أو تعديل عمل (للمالك بس) -->
+  <template id="tplEditModal">
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+      <button class="close-modal" onclick="closeEditModal()">✕</button>
+      <h2 id="editModalHeading">تعديل بيانات العمل</h2>
+      <p style="color: var(--text-muted); font-size: 0.85rem;">التعديلات بتتحفظ على الجهاز ده، والمكتبة الأصلية بتفضل زي ما هي.</p>
+
+      <form id="editMediaForm" class="form-grid">
+        <input type="hidden" id="editId" />
+
+        <div class="filter-group">
+          <label>اسم العمل</label>
+          <input type="text" id="editTitle" class="form-input" required />
+        </div>
+
+        <div class="filter-group">
+          <label>النوع</label>
+          <select id="editType">
+            <option value="movie">فيلم مصري</option>
+            <option value="series">مسلسل مصري</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>المزاج</label>
+          <select id="editMood">
+            <option value="comedy">كوميدي وخفيف</option>
+            <option value="action">أكشن وإثارة</option>
+            <option value="drama">دراما وإنسانيات</option>
+            <option value="mystery">غموض وتشويق</option>
+            <option value="classic">كلاسيكيات</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>سنة الإنتاج</label>
+          <input type="number" id="editYear" class="form-input" value="2024" required />
+        </div>
+
+        <div class="filter-group">
+          <label>المدة (بالدقائق)</label>
+          <input type="number" id="editDuration" class="form-input" value="115" required />
+        </div>
+
+        <div class="filter-group form-full">
+          <label>رابط صورة العمل (اختياري)</label>
+          <input type="url" id="editPosterUrl" class="form-input" placeholder="https://..." dir="ltr" />
+        </div>
+
+        <div class="filter-group form-full">
+          <label>رابط التريلر الرسمي (يوتيوب)</label>
+          <input type="url" id="editTrailerUrl" class="form-input" placeholder="https://www.youtube.com/watch?v=..." dir="ltr" />
+        </div>
+
+        <div class="filter-group form-full">
+          <label>وصف العمل</label>
+          <input type="text" id="editDesc" class="form-input" required />
+        </div>
+
+        <div class="mood-actions">
+          <button type="submit" class="btn">حفظ التعديلات</button>
+          <button type="button" class="btn btn-secondary" onclick="closeEditModal()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  </template>
+
+  <!-- كود المالك -->
+  <template id="tplOwnerGate">
+  <div class="owner-gate" id="ownerGate">
+    <div class="owner-gate-box">
+      <h3>وضع المالك</h3>
+      <p>اكتب كود المالك عشان تظهر أزرار الإضافة والتعديل.</p>
+      <input type="password" id="ownerCodeInput" inputmode="numeric" autocomplete="off" />
+      <div class="owner-gate-actions">
+        <button class="btn" onclick="submitOwnerCode()">دخول</button>
+        <button class="btn btn-secondary" onclick="closeOwnerGate()">إلغاء</button>
+      </div>
+      <p class="owner-gate-error" id="ownerGateError"></p>
+    </div>
+  </div>
+  </template>
+
+  <script>
+    const MOOD_LABELS = {
+      comedy: "كوميدي وخفيف",
+      action: "أكشن وإثارة",
+      drama: "دراما وإنسانيات",
+      mystery: "غموض وتشويق",
+      classic: "كلاسيكيات"
+    };
+
+    const REAL_PHOTO_POOL = [
+      "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80"
+    ];
+
+    // 50 فيلم مصري حقيقي: [الاسم، المزاج، المدة، السنة]
+    const CORE_MOVIES = [
+      ["الجزيرة", "action", 132, 2007], ["عسل أسود", "comedy", 102, 2010],
+      ["تراب الماس", "mystery", 138, 2018], ["الفيل الأزرق", "mystery", 135, 2014],
+      ["الفيل الأزرق 2", "mystery", 130, 2019], ["الناظر", "comedy", 100, 2000],
+      ["الإرهاب والكباب", "comedy", 112, 1992], ["الكيف", "classic", 118, 1985],
+      ["طباخ الريس", "comedy", 98, 2008], ["ولاد رزق", "action", 118, 2015],
+      ["ولاد رزق 2", "action", 130, 2019], ["ولاد رزق 3", "action", 135, 2024],
+      ["كيرة والجن", "action", 140, 2022], ["إسماعيلية رايح جاي", "comedy", 101, 1997],
+      ["صعيدي في الجامعة الأمريكية", "comedy", 103, 1998], ["أرض الخوف", "drama", 122, 1999],
+      ["العار", "classic", 120, 1982], ["البريء", "classic", 116, 1986],
+      ["مرسيدس", "drama", 114, 1993], ["زكي شان", "comedy", 99, 2005],
+      ["سهر الليالي", "drama", 118, 2003], ["عمارة يعقوبيان", "drama", 139, 2006],
+      ["هيبتا", "drama", 124, 2016], ["الممر", "action", 132, 2019],
+      ["الخلية", "action", 125, 2017], ["واحد من الناس", "mystery", 112, 2006],
+      ["حلم العمر", "drama", 104, 2008], ["عسكر في المعسكر", "comedy", 102, 2003],
+      ["اللمبي", "comedy", 100, 2002], ["بوحة", "comedy", 98, 2005],
+      ["كده رضا", "comedy", 106, 2007], ["الفرح", "drama", 115, 2009],
+      ["كباريه", "drama", 117, 2008], ["ساعة ونص", "drama", 110, 2012],
+      ["رسائل البحر", "drama", 116, 2009], ["بحب السيما", "drama", 114, 2004],
+      ["إسكندرية ليه", "classic", 128, 1979], ["باب الحديد", "classic", 97, 1958],
+      ["الأرض", "classic", 129, 1969], ["المومياء", "classic", 102, 1969],
+      ["زوجة رجل مهم", "classic", 119, 1988], ["أحب السيما 2", "drama", 108, 2023],
+      ["وش في وش", "comedy", 104, 2023], ["فوي فوي فوي", "drama", 115, 2023],
+      ["بيت الروبي", "comedy", 122, 2023], ["عصابة الماكس", "comedy", 105, 2024],
+      ["اللعب مع العيال", "comedy", 110, 2024], ["أهل الكهف", "action", 138, 2024],
+      ["الحريفة", "drama", 114, 2024], ["شماريخ", "action", 126, 2023]
+    ];
+
+    // 50 مسلسل مصري حقيقي: [الاسم، المزاج، مدة الحلقة، السنة]
+    const CORE_SERIES = [
+      ["لن أعيش في جلباب أبي", "classic", 45, 1996], ["ليالي الحلمية", "classic", 45, 1987],
+      ["جراند أوتيل", "mystery", 42, 2016], ["موضوع عائلي", "comedy", 30, 2021],
+      ["الاختيار", "action", 45, 2020], ["سابع جار", "drama", 40, 2017],
+      ["حديث الصباح والمساء", "classic", 45, 2001], ["رأفت الهجان", "mystery", 45, 1988],
+      ["الخواجة عبد القادر", "drama", 42, 2012], ["الوصية", "comedy", 35, 2018],
+      ["ريا وسكينة", "mystery", 45, 2005], ["أشغال شقة", "comedy", 28, 2024],
+      ["الكبير أوي", "comedy", 25, 2010], ["واحة الغروب", "drama", 42, 2017],
+      ["ذات", "drama", 40, 2013], ["أفراح القبة", "mystery", 42, 2016],
+      ["نيران صديقة", "mystery", 45, 2013], ["سقوط حر", "mystery", 40, 2016],
+      ["هذا المساء", "drama", 42, 2017], ["طريقي", "drama", 40, 2015],
+      ["تحت السيطرة", "mystery", 42, 2015], ["سجن النسا", "drama", 42, 2014],
+      ["المال والبنون", "classic", 45, 1992], ["أرابيسك", "classic", 45, 1994],
+      ["زيزينيا", "classic", 45, 1997], ["الضوء الشارد", "classic", 45, 1998],
+      ["أم كلثوم", "classic", 48, 1999], ["حليم", "classic", 45, 2006],
+      ["دموع في عيون وقحة", "classic", 45, 1980], ["هوانم جاردن سيتي", "classic", 45, 1997],
+      ["الرحلة", "mystery", 42, 2018], ["لعبة نيوتن", "drama", 42, 2021],
+      ["خلي بالك من زيزي", "drama", 40, 2021], ["مكتوب عليا", "comedy", 35, 2022],
+      ["بطلوع الروح", "action", 40, 2022], ["سوتس بالعربي", "comedy", 40, 2022],
+      ["الهرشة السابعة", "drama", 38, 2023], ["تحت الوصاية", "drama", 40, 2023],
+      ["رشيد", "mystery", 40, 2023], ["كامل العدد", "comedy", 32, 2022],
+      ["جعفر العمدة", "action", 42, 2023], ["العتاولة", "action", 42, 2024],
+      ["الحشاشين", "action", 48, 2024], ["مسار إجباري", "mystery", 38, 2024],
+      ["صلة رحم", "drama", 38, 2024], ["أعلى نسبة مشاهدة", "drama", 40, 2024],
+      ["بابا جه", "comedy", 30, 2024], ["فراولة", "comedy", 30, 2024],
+      ["حق عرب", "action", 42, 2024], ["محارب", "action", 42, 2024]
+    ];
+
+    // ===== الدفعة الجديدة: ضيف الأعمال هنا بنفس الشكل وبس =====
+    // { title: "...", type: "movie" | "series", year: 2024, mood: "drama", duration: 120, description: "...", trailerUrl: "" }
+    // أي عمل موجود بالفعل في القوائم اللي فوق مش هيتكرر تلقائيًا.
+    const NEW_CATALOG = [
+    {
+        "id": "eg-f-2025-hepta2",
+        "title": "هيبتا: المناظرة الأخيرة",
+        "original_title": "هيبتا: المناظرة الأخيرة",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "رومانسي",
+            "درامي"
+        ],
+        "runtime": 140,
+        "description": "أربع قصص حب متشابكة تلتقي في ليلة واحدة، وتحاسب أبطالها على الخيانة والفقد والمصالحة.",
+        "trailer": "https://www.youtube.com/watch?v=7xKVL3rL1Lk"
+    },
+    {
+        "id": "eg-f-2025-oscar",
+        "title": "أوسكار: عودة الماموث",
+        "original_title": "أوسكار: عودة الماموث",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "أكشن",
+            "كوميدي"
+        ],
+        "runtime": 110,
+        "description": "تجربة علمية لإعادة إحياء الماموث المنقرض تخرج عن السيطرة ويظهر الحيوان في شوارع القاهرة.",
+        "trailer": "https://www.youtube.com/watch?v=fqDSk6eYW-w"
+    },
+    {
+        "id": "eg-f-2025-elseet",
+        "title": "الست",
+        "original_title": "الست",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "درامي"
+        ],
+        "runtime": 155,
+        "description": "سيرة كوكب الشرق أم كلثوم من طفولة القرية إلى قمة الغناء العربي وما دفعته مقابلها.",
+        "trailer": "https://www.youtube.com/watch?v=LlhGrxC5Ifc"
+    },
+    {
+        "id": "eg-f-2025-feeha-eh",
+        "title": "فيها إيه يعني",
+        "original_title": "فيها إيه يعني",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "رومانسي",
+            "درامي"
+        ],
+        "runtime": 115,
+        "description": "مهندس متقاعد أسير ذكرى حب قديم يلتقي حبيبته السابقة في بيته القديم، فتعود القصة من حيث توقفت وهما في العمر نفسه الذي كانا يخافانه.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-f-2025-rocky",
+        "title": "روكي الغلابة",
+        "original_title": "روكي الغلابة",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "كوميدي",
+            "رومانسي"
+        ],
+        "runtime": 110,
+        "description": "فتاة تعمل حارسة شخصية لرجل أعمال كبير، وتتحول مهمتها إلى سلسلة مواقف كوميدية تنتهي بقصة حب.",
+        "trailer": "https://www.youtube.com/watch?v=1eA3UaEJtT0"
+    },
+    {
+        "id": "eg-f-2026-familybiz",
+        "title": "فاميلي بيزنس",
+        "original_title": "فاميلي بيزنس",
+        "type": "فيلم",
+        "year": 2026,
+        "moods": [
+            "كوميدي",
+            "عائلي"
+        ],
+        "runtime": 110,
+        "description": "عائلة فقيرة معتادة على السرقة الصغيرة تقرر بعد حادثة كادت تسجن الأب أن يعمل أفرادها جميعا في منزل عائلة ثرية متخفين، فتتوالى المفاجآت.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-f-2026-gawaza",
+        "title": "جوازة ولا جنازة",
+        "original_title": "جوازة ولا جنازة",
+        "type": "فيلم",
+        "year": 2026,
+        "moods": [
+            "كوميدي",
+            "درامي"
+        ],
+        "runtime": 95,
+        "description": "عائلتان تستعدان لزفاف، ثم تقع وفاة مفاجئة توقف المراسم وتخلط الحدثين في مواقف لا تنتهي.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-f-2025-kharitat",
+        "title": "خريطة رأس السنة",
+        "original_title": "خريطة رأس السنة",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "درامي",
+            "عائلي"
+        ],
+        "runtime": 115,
+        "description": "شابة مصابة بمتلازمة داون تعيش في المجر، وبعد وفاة مفاجئة واختفاء أمها تجد نفسها مسؤولة عن ابن شقيقتها الصغير في رحلة عبر أوروبا.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-f-2026-saqr",
+        "title": "صقر وكناريا",
+        "original_title": "صقر وكناريا",
+        "type": "فيلم",
+        "year": 2026,
+        "moods": [
+            "أكشن",
+            "كوميدي"
+        ],
+        "runtime": 124,
+        "description": "مرتزق محترف يقرر ترك حياته الخطرة، لكن لقاءه بكاتب فاشل مهووس بعالم الجاسوسية يورطه في مطاردات ومغامرات لا تنتهي.",
+        "trailer": "https://www.youtube.com/watch?v=aBJICCgUCXg"
+    },
+    {
+        "id": "eg-f-2026-egybest",
+        "title": "إيجي بست",
+        "original_title": "إيجي بست",
+        "type": "فيلم",
+        "year": 2026,
+        "moods": [
+            "درامي",
+            "كوميدي"
+        ],
+        "runtime": 120,
+        "description": "صديقان من حي المرج يحولان شغفهما بالأفلام إلى موقع يقلب موازين حقوق الملكية في العالم العربي.",
+        "trailer": "https://www.youtube.com/watch?v=LY_weJMN1nE"
+    },
+    {
+        "id": "eg-f-2025-siko",
+        "title": "سيكو سيكو",
+        "original_title": "سيكو سيكو",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "كوميدي",
+            "أكشن"
+        ],
+        "runtime": 110,
+        "description": "شقيقان يرثان كمية كبيرة من المخدرات من عمهما فيبتكران لعبة إلكترونية لتصريفها، وتخرج اللعبة عن السيطرة.",
+        "trailer": "https://www.youtube.com/watch?v=HF_-YHAU9tQ"
+    },
+    {
+        "id": "eg-f-2025-estensakh",
+        "title": "استنساخ",
+        "original_title": "استنساخ",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "غموض",
+            "أكشن"
+        ],
+        "runtime": 110,
+        "description": "قصة حب افتراضية تتحول إلى كارثة بعد تجربة استنساخ تخرج عن كل حساب.",
+        "trailer": "https://www.youtube.com/watch?v=4zTxK9zKBNY"
+    },
+    {
+        "id": "eg-f-2025-projectx",
+        "title": "المشروع X",
+        "original_title": "المشروع X",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "أكشن",
+            "غموض"
+        ],
+        "runtime": 105,
+        "description": "عالم آثار يجد نفسه في قلب مؤامرة خطيرة تهدد حياته، فيتحول من باحث إلى مطارد في سباق على كنز وسر قديم.",
+        "trailer": "https://www.youtube.com/watch?v=ZwW9E5dRIAs"
+    },
+    {
+        "id": "eg-f-2025-restart",
+        "title": "ريستارت",
+        "original_title": "ريستارت",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "رومانسي",
+            "كوميدي"
+        ],
+        "runtime": 110,
+        "description": "فني هواتف يحلم بالزواج من مؤثرة صغيرة، وتدفعهما ضغوط المال إلى مطاردة الشهرة على الإنترنت مع عائلتيهما.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-f-2025-sellem",
+        "title": "السلم والثعبان: لعب عيال",
+        "original_title": "السلم والثعبان: لعب عيال",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "رومانسي",
+            "درامي"
+        ],
+        "runtime": 115,
+        "description": "أحمد وملك يتحول إعجابهما إلى حب، ويحاول كل منهما إبهار الآخر بحياة أفضل مما يملك، فيصطدمان بالحقيقة.",
+        "trailer": "https://www.youtube.com/watch?v=NwlRuumdJEA"
+    },
+    {
+        "id": "eg-f-2025-mamababa",
+        "title": "ماما وبابا",
+        "original_title": "ماما وبابا",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "عائلي",
+            "كوميدي"
+        ],
+        "runtime": 105,
+        "description": "دراما عائلية خفيفة عن فجوة الأجيال داخل أسرة مصرية حديثة وما يواجهه الآباء والأبناء في التواصل.",
+        "trailer": "https://www.youtube.com/watch?v=dBSPlXp2V3g"
+    },
+    {
+        "id": "eg-f-2025-rambo",
+        "title": "البحث عن منفذ لخروج السيد رامبو",
+        "original_title": "البحث عن منفذ لخروج السيد رامبو",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "درامي"
+        ],
+        "runtime": 110,
+        "description": "شاب يحاول الخروج من مصر بحثا عن حياة أفضل، ويرفض أن يترك كلبه رامبو، فيصبح البحث عن منفذ للاثنين معا رحلة عبر البلد.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-f-2025-aisha",
+        "title": "عائشة لم تعد قادرة على الطيران",
+        "original_title": "عائشة لم تعد قادرة على الطيران",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "درامي"
+        ],
+        "runtime": 123,
+        "description": "مقدمة رعاية سودانية في القاهرة تراقب التوتر بين المهاجرين الأفارقة والعصابات المحلية، وتحاول حماية من تحب وسط ضغط يومي لا يهدأ.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-f-2025-sixdays",
+        "title": "٦ أيام",
+        "original_title": "٦ أيام",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "رومانسي",
+            "درامي"
+        ],
+        "runtime": 115,
+        "description": "شاب وفتاة يلتقيان في التاريخ نفسه كل عام لسنوات، وعلاقتهما تكبر وتتغير بين لقاء وآخر.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-f-2025-far7arwah",
+        "title": "فار بسبع ترواح",
+        "original_title": "فار بسبع ترواح",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "كوميدي",
+            "غموض"
+        ],
+        "runtime": 110,
+        "description": "جثة تنتقل عبر سبع قصص منفصلة لكنها مترابطة، ولكل قصة مكانها وشخصياتها التي تتقاطع مع الجثة.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-f-2025-qasr",
+        "title": "قصر الباشا",
+        "original_title": "قصر الباشا",
+        "type": "فيلم",
+        "year": 2025,
+        "moods": [
+            "غموض",
+            "أكشن"
+        ],
+        "runtime": 115,
+        "description": "جريمة داخل فندق فاخر تفتح تحقيقا تكشف خيوطه أسرار عائلة صاحبه وضيوفه.",
+        "trailer": "https://www.youtube.com/watch?v=8r1V4LHYg5g"
+    },
+    {
+        "id": "eg-f-2026-safah",
+        "title": "سفاح التجمع",
+        "original_title": "سفاح التجمع",
+        "type": "فيلم",
+        "year": 2026,
+        "moods": [
+            "غموض",
+            "درامي"
+        ],
+        "runtime": 110,
+        "description": "مستوحى من قضية القاتل المتسلسل التي شغلت مصر في 2024، وتتبع التحقيق الذي قاد إلى إدانته.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-s-2025-elghawy",
+        "title": "الغاوي",
+        "original_title": "الغاوي",
+        "type": "مسلسل",
+        "year": 2025,
+        "moods": [
+            "درامي",
+            "أكشن"
+        ],
+        "episodes": "15 حلقة × 45 دقيقة",
+        "description": "شمس يفقد زوجته في حادث مأساوي ويتعرض لظلم شديد، فيقرر أحد أخطر البلطجية ترك عالمه الإجرامي والتحول إلى بطل شعبي.",
+        "trailer": "https://www.youtube.com/watch?v=GwW-0lCiJQ8"
+    },
+    {
+        "id": "eg-s-2025-goder2",
+        "title": "جودر 2",
+        "original_title": "جودر 2",
+        "type": "مسلسل",
+        "year": 2025,
+        "moods": [
+            "أكشن",
+            "عائلي"
+        ],
+        "episodes": "15 حلقة × 40 دقيقة",
+        "description": "الموسم الثاني يواصل معركة جودر مع أعدائه ومؤامرات الشمعيين الذين يريدون استخدامه للوصول إلى الكنوز الأربعة.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-s-2025-prestige",
+        "title": "بريستيج",
+        "original_title": "بريستيج",
+        "type": "مسلسل",
+        "year": 2025,
+        "moods": [
+            "غموض",
+            "درامي"
+        ],
+        "episodes": "8 حلقات × 43 دقيقة",
+        "description": "عاصفة تحبس أربعة عشر شخصا من خلفيات مختلفة داخل مقهى في وسط البلد، فتتحول ليلة الاحتماء إلى كابوس.",
+        "trailer": "https://www.youtube.com/watch?v=A9_M3pTmOf4"
+    },
+    {
+        "id": "eg-s-2025-catalog",
+        "title": "كتالوج",
+        "original_title": "كتالوج",
+        "type": "مسلسل",
+        "year": 2025,
+        "moods": [
+            "درامي",
+            "كوميدي"
+        ],
+        "episodes": "8 حلقات × 40 دقيقة",
+        "description": "أب يواجه تحديات الأبوة والفقد العاطفي بعد تغير مفاجئ في حياته، بلمسة كوميدية هادئة.",
+        "trailer": "https://www.youtube.com/watch?v=tpnuMSjezDM"
+    },
+    {
+        "id": "eg-s-2025-ward",
+        "title": "ورد وشوكولاتة",
+        "original_title": "ورد وشوكولاتة",
+        "type": "مسلسل",
+        "year": 2025,
+        "moods": [
+            "رومانسي",
+            "درامي"
+        ],
+        "episodes": "15 حلقة × 45 دقيقة",
+        "description": "إعلامية جريئة تقدم برنامجا يفتح الملفات الشائكة، ويقلب لقاؤها بمحام نافذ حياتها رأسا على عقب.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-s-2026-lo3ba",
+        "title": "لعبة وقلبت بجد",
+        "original_title": "لعبة وقلبت بجد",
+        "type": "مسلسل",
+        "year": 2026,
+        "moods": [
+            "درامي",
+            "عائلي"
+        ],
+        "episodes": "30 حلقة × 45 دقيقة",
+        "description": "أسرة يبدو استقرارها مثاليا حتى تقلب السوشيال ميديا وإدمان الألعاب الإلكترونية ميزان البيت وتحوله إلى صراع نفسي.",
+        "trailer": ""
+    },
+    {
+        "id": "eg-s-2025-qesmet",
+        "title": "قسمة العدل",
+        "original_title": "قسمة العدل",
+        "type": "مسلسل",
+        "year": 2025,
+        "moods": [
+            "درامي",
+            "غموض"
+        ],
+        "episodes": "30 حلقة × 40 دقيقة",
+        "description": "أب يقرر منح ابنته نصف ثروته، فيشتعل صراع بين الأشقاء الثلاثة على الميراث وتدخل الأسرة في حرب مفتوحة.",
+        "trailer": ""
+    }
+];
+
+    // المكتبة الأساسية: بتتبني من القائمتين، من غير أي نسخ مكررة
+    function normalizeTitle(t) {
+      return String(t == null ? "" : t)
+        .replace(/[\u0640\u064B-\u0652\u0670]/g, "")
+        .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+        .replace(/\u0649/g, "\u064a")
+        .replace(/\u0629/g, "\u0647")
+        .replace(/[\u0624\u0626]/g, "\u0621")
+        .replace(/[^\u0621-\u064Aa-zA-Z0-9 ]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    const MOOD_ALIASES = {
+      "كوميدي": "comedy", "كوميديا": "comedy", "خفيف": "comedy", "عائلي": "comedy",
+      "أكشن": "action", "اكشن": "action", "إثارة": "action", "اثارة": "action",
+      "درامي": "drama", "دراما": "drama", "رومانسي": "drama", "رومانسية": "drama",
+      "غموض": "mystery", "تشويق": "mystery", "جريمة": "mystery", "رعب": "mystery", "إثارة وتشويق": "mystery",
+      "كلاسيكي": "classic", "كلاسيكيات": "classic"
+    };
+
+    function moodKeyOf(value) {
+      if (value == null) return "drama";
+      if (Array.isArray(value)) {
+        for (let i = 0; i < value.length; i++) {
+          const k = moodKeyOf(value[i]);
+          if (k) return k;
+        }
+        return "drama";
+      }
+      const raw = String(value).trim();
+      if (MOOD_LABELS[raw]) return raw;
+      const n = normalizeTitle(raw);
+      for (const key in MOOD_LABELS) {
+        if (normalizeTitle(MOOD_LABELS[key]) === n) return key;
+      }
+      for (const alias in MOOD_ALIASES) {
+        if (normalizeTitle(alias) === n) return MOOD_ALIASES[alias];
+      }
+      return "drama";
+    }
+
+    function typeKeyOf(value, defType) {
+      const n = normalizeTitle(value);
+      if (n === normalizeTitle("مسلسل") || n === "series" || n === "tv" || n === "show") return "series";
+      if (n === normalizeTitle("فيلم") || n === "movie" || n === "film") return "movie";
+      return defType || "movie";
+    }
+
+    function titleId(title) {
+      const s = normalizeTitle(title);
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      h = h >>> 0;
+      return (h % 2000000000) || 1;
+    }
+
+    function buildCatalog() {
+      const items = [];
+      const usedIds = {};
+      const seen = {};
+
+      const normalizeEntry = function (base, defType) {
+        if (Array.isArray(base)) {
+          return { title: base[0], type: defType, mood: base[1], duration: base[2], year: base[3], description: "", trailerUrl: "", poster: "" };
+        }
+        if (!base || typeof base !== "object") return null;
+        return {
+          title: base.title,
+          type: base.type || defType,
+          mood: base.mood || base.moods || base.genre || base.moodLabel,
+          duration: base.duration || base.runtime || base.episodes || base.episodeCount,
+          episodes: base.episodes || base.episodeCount || 0,
+          year: base.year,
+          description: base.description || base.desc || "",
+          trailerUrl: base.trailerUrl || base.trailer || "",
+          poster: base.poster || base.posterUrl || ""
+        };
+      };
+
+      const add = function (base, defType) {
+        const e = normalizeEntry(base, defType);
+        if (!e) return;
+        const key = normalizeTitle(e.title);
+        if (!key || seen[key]) return;
+        seen[key] = true;
+        let id = titleId(e.title);
+        while (usedIds[id]) { id = (id + 1) % 2000000000 || 1; }
+        usedIds[id] = true;
+        const type = typeKeyOf(e.type, defType);
+        const moodKey = moodKeyOf(e.mood);
+        const episodeCount = parseInt(e.episodes, 10) || 0;
+        const dur = parseInt(e.duration, 10) || 110;
+        const yr = parseInt(e.year, 10) || 2026;
+        items.push({
+          id: id,
+          title: String(e.title).trim(),
+          type: type,
+          typeLabel: type === "series" ? "\u0645\u0633\u0644\u0633\u0644 \u0645\u0635\u0631\u064a" : "\u0641\u064a\u0644\u0645 \u0645\u0635\u0631\u064a",
+          mood: moodKey,
+          moodLabel: MOOD_LABELS[moodKey],
+          duration: dur,
+          episodeCount: episodeCount,
+          timeCategory: type === "series" ? "series" : (dur < 105 ? "short" : "medium"),
+          year: yr,
+          poster: e.poster ? String(e.poster).trim() : REAL_PHOTO_POOL[id % REAL_PHOTO_POOL.length],
+          trailerUrl: e.trailerUrl ? String(e.trailerUrl).trim() : "",
+          description: e.description ? String(e.description).trim() : (type === "series"
+            ? "\u0645\u0633\u0644\u0633\u0644 \u0645\u0635\u0631\u064a (" + MOOD_LABELS[moodKey] + ") \u0639\u0631\u0636 " + yr + " \u0628\u0645\u062a\u0648\u0633\u0637 \u062d\u0644\u0642\u0629 " + dur + " \u062f\u0642\u064a\u0642\u0629."
+            : "\u0641\u064a\u0644\u0645 \u0645\u0635\u0631\u064a (" + MOOD_LABELS[moodKey] + ") \u0625\u0646\u062a\u0627\u062c " + yr + " \u0628\u0645\u062f\u0629 " + dur + " \u062f\u0642\u064a\u0642\u0629.")
+        });
+      };
+
+      CORE_MOVIES.forEach(function (b) { add(b, "movie"); });
+      CORE_SERIES.forEach(function (b) { add(b, "series"); });
+      if (typeof NEW_CATALOG !== "undefined") {
+        NEW_CATALOG.forEach(function (b) { add(b, (b && b.type === "series") ? "series" : "movie"); });
+      }
+      return items;
+    }
+
+    // المخزن: تعديلات وإضافات بس، مش نسخة كاملة من المكتبة
+    const EDITS_KEY = "elboheiry_edits_v2";
+    const ADDED_KEY = "elboheiry_added_v2";
+    const WATCHLIST_KEY = "elboheiry_watchlist_v2";
+    const OWNER_KEY = "elboheiry_owner";
+    const OWNER_CODE_HASH = 330565761;
+
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    let catalogEdits = readJSON(EDITS_KEY, {});
+    let customItems = readJSON(ADDED_KEY, []);
+    let watchlist = readJSON(WATCHLIST_KEY, []);
+    let ownerMode = false;
+    try {
+      ownerMode = sessionStorage.getItem(OWNER_KEY) === "1";
+    } catch (e) {}
+
+    // المكتبة = تعديلاته فوق المكتبة الأصلية + اللي ضافه هو
+    function buildLibrary() {
+      const base = buildCatalog().map(function (item) {
+        const patch = catalogEdits[item.id];
+        return patch ? Object.assign({}, item, patch) : item;
+      });
+      const merged = customItems.map(function (it) { return Object.assign({}, it, { isCustom: true }); }).concat(base);
+      const seen = {};
+      return merged.filter(function (item) {
+        const key = normalizeTitle(item.title);
+        if (!key || seen[key]) return false;
+        seen[key] = true;
+        return true;
+      });
+    }
+
+    let mediaLibrary = buildLibrary();
+    let showingWatchlistOnly = false;
+    let currentPlayingItem = null;
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 48;
+    let lastFilteredList = mediaLibrary;
+
+    const grid = document.getElementById("moviesGrid");
+    const paginationBar = document.getElementById("paginationBar");
+
+    function esc(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateWatchlistButton() {
+      const btn = document.getElementById("watchlistBtn");
+      btn.textContent = showingWatchlistOnly ? "عرض كل المكتبة" : "قائمتي (" + watchlist.length + ")";
+    }
+
+    function toggleWatchlist(id) {
+      if (watchlist.indexOf(id) !== -1) {
+        watchlist = watchlist.filter(function (x) { return x !== id; });
+      } else {
+        watchlist.push(id);
+      }
+      writeJSON(WATCHLIST_KEY, watchlist);
+      updateWatchlistButton();
+      applyFilters(currentPage);
+    }
+
+    function toggleWatchlistView() {
+      showingWatchlistOnly = !showingWatchlistOnly;
+      updateWatchlistButton();
+      applyFilters(1);
+    }
+
+    function cardHTML(item) {
+      const isSaved = watchlist.indexOf(item.id) !== -1;
+      const mainLabel = item.trailerUrl ? "▶ التريلر" : "▶ مشاهدة";
+      return '' +
+        '<div class="poster-wrapper" role="button" tabindex="0" onclick="openPlayer(' + item.id + ')">' +
+          '<img src="' + esc(item.poster) + '" alt="' + esc(item.title) + '" loading="lazy" />' +
+          '<span class="badge-type">' + esc(item.typeLabel) + '</span>' +
+        '</div>' +
+        '<div class="card-body">' +
+          '<div>' +
+            '<button type="button" class="card-title" onclick="openPlayer(' + item.id + ')">' + esc(item.title) + '</button>' +
+            '<div class="card-meta">' + item.year + ' • ' + esc(item.moodLabel) + ' • ' + (item.type === "series" && item.episodeCount ? item.episodeCount + ' حلقة' : item.duration + ' د') + '</div>' +
+          '</div>' +
+          '<div class="card-actions">' +
+            '<div class="card-actions-row">' +
+              '<button class="btn" onclick="openPlayer(' + item.id + ')">' + mainLabel + '</button>' +
+              '<button class="btn btn-secondary" onclick="toggleWatchlist(' + item.id + ')">' + (isSaved ? "✓" : "+") + '</button>' +
+            '</div>' +
+            (ownerMode ? '<div class="card-actions-row">' +
+              '<button type="button" class="btn btn-edit" onclick="openEditModal(' + item.id + ')">✎ تعديل</button>' +
+              (item.isCustom ? '<button type="button" class="btn btn-edit" onclick="deleteItem(' + item.id + ')">✕ حذف</button>' : '') +
+            '</div>' : '') +
+          '</div>' +
+        '</div>';
+    }
+
+    function renderPage(page) {
+      currentPage = page || 1;
+      grid.innerHTML = "";
+      paginationBar.innerHTML = "";
+
+      const totalItems = lastFilteredList.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      document.getElementById("resultsCount").textContent = "النتائج: " + totalItems + " عمل • صفحة " + currentPage + " من " + totalPages;
+
+      if (totalItems === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--text-muted)">لا توجد نتائج مطابقة.</div>';
+        return;
+      }
+
+      const start = (currentPage - 1) * ITEMS_PER_PAGE;
+      const pageItems = lastFilteredList.slice(start, start + ITEMS_PER_PAGE);
+
+      pageItems.forEach(function (item) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = cardHTML(item);
+        grid.appendChild(card);
+      });
+
+      if (totalPages > 1) {
+        const prevBtn = document.createElement("button");
+        prevBtn.className = "btn btn-secondary";
+        prevBtn.textContent = "السابق";
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.onclick = function () { renderPage(currentPage - 1); window.scrollTo({ top: 240, behavior: "smooth" }); };
+        paginationBar.appendChild(prevBtn);
+
+        for (let p = 1; p <= totalPages; p++) {
+          const pBtn = document.createElement("button");
+          pBtn.className = p === currentPage ? "btn" : "btn btn-secondary";
+          pBtn.textContent = p;
+          pBtn.onclick = function () { renderPage(p); window.scrollTo({ top: 240, behavior: "smooth" }); };
+          paginationBar.appendChild(pBtn);
+        }
+
+        const nextBtn = document.createElement("button");
+        nextBtn.className = "btn btn-secondary";
+        nextBtn.textContent = "التالي";
+        nextBtn.disabled = currentPage === totalPages;
+        nextBtn.onclick = function () { renderPage(currentPage + 1); window.scrollTo({ top: 240, behavior: "smooth" }); };
+        paginationBar.appendChild(nextBtn);
+      }
+    }
+
+    function applyFilters(targetPage) {
+      const mood = document.getElementById("moodFilter").value;
+      const time = document.getElementById("timeFilter").value;
+      const type = document.getElementById("typeFilter").value;
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      lastFilteredList = mediaLibrary.filter(function (item) {
+        const matchWatchlist = !showingWatchlistOnly || watchlist.indexOf(item.id) !== -1;
+        const matchMood = mood === "all" || item.mood === mood;
+        const matchTime = time === "all" || item.timeCategory === time;
+        const matchType = type === "all" || item.type === type;
+        const matchSearch = !search ||
+          item.title.toLowerCase().indexOf(search) !== -1 ||
+          item.description.toLowerCase().indexOf(search) !== -1;
+        return matchWatchlist && matchMood && matchTime && matchType && matchSearch;
+      });
+
+      document.getElementById("sectionTitle").textContent = showingWatchlistOnly
+        ? "قائمتي في البحيري"
+        : "البحيري لتحميل الأفلام والمسلسلات";
+
+      renderPage(targetPage || 1);
+    }
+
+    function resetFilters() {
+      document.getElementById("moodFilter").value = "all";
+      document.getElementById("timeFilter").value = "all";
+      document.getElementById("typeFilter").value = "all";
+      document.getElementById("searchInput").value = "";
+      showingWatchlistOnly = false;
+      updateWatchlistButton();
+      applyFilters(1);
+    }
+
+    function openPlayer(id) {
+      const item = mediaLibrary.find(function (m) { return m.id === id; });
+      if (!item) return;
+      ensureOwnerControls();
+
+      currentPlayingItem = item;
+      document.getElementById("modalTitle").textContent = item.title;
+      document.getElementById("modalMeta").textContent = item.year + " • " + item.moodLabel + " • " + item.typeLabel + " • " +
+        (item.type === "series" ? (item.episodeCount ? item.episodeCount + " حلقة" : item.duration + " دقيقة للحلقة") : item.duration + " دقيقة");
+      document.getElementById("modalDesc").textContent = item.description;
+
+      const trailer = document.getElementById("modalTrailerLink");
+      const alertBox = document.getElementById("playerAlert");
+      const urlLine = document.getElementById("currentVideoUrlLabel");
+
+      if (item.trailerUrl) {
+        trailer.href = item.trailerUrl;
+        trailer.style.display = "inline-flex";
+        alertBox.style.display = "none";
+        urlLine.textContent = item.trailerUrl;
+        urlLine.style.display = "block";
+      } else {
+        trailer.removeAttribute("href");
+        trailer.style.display = "none";
+        alertBox.textContent = "التريلر الرسمي مش مضاف للعمل ده لسه.";
+        alertBox.style.display = "block";
+        urlLine.textContent = "";
+        urlLine.style.display = "none";
+      }
+
+      const editBtn = document.getElementById("editFromPlayerBtn");
+      if (editBtn) {
+        editBtn.onclick = function () {
+          closePlayerModal();
+          openEditModal(item.id);
+        };
+      }
+
+      document.getElementById("playerModal").classList.add("active");
+    }
+
+    function closePlayerModal() {
+      document.getElementById("playerModal").classList.remove("active");
+      currentPlayingItem = null;
+    }
+
+    function openEditModal(id) {
+      if (!ownerMode) return;
+      ensureEditModal();
+      const form = document.getElementById("editMediaForm");
+      form.reset();
+
+      if (id === null) {
+        document.getElementById("editModalHeading").textContent = "إضافة عمل جديد";
+        document.getElementById("editId").value = "";
+        document.getElementById("editYear").value = 2026;
+        document.getElementById("editDuration").value = 115;
+      } else {
+        const item = mediaLibrary.find(function (m) { return m.id === id; });
+        if (!item) return;
+        document.getElementById("editModalHeading").textContent = "تعديل: " + item.title;
+        document.getElementById("editId").value = item.id;
+        document.getElementById("editTitle").value = item.title;
+        document.getElementById("editType").value = item.type;
+        document.getElementById("editMood").value = item.mood;
+        document.getElementById("editYear").value = item.year;
+        document.getElementById("editDuration").value = item.duration;
+        document.getElementById("editPosterUrl").value = item.poster || "";
+        document.getElementById("editTrailerUrl").value = item.trailerUrl || "";
+        document.getElementById("editDesc").value = item.description || "";
+      }
+
+      document.getElementById("editModal").classList.add("active");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.remove("active");
+    }
+
+    document.addEventListener("submit", function (e) {
+      if (!e.target || e.target.id !== "editMediaForm") return;
+      e.preventDefault();
+      if (!ownerMode) { closeEditModal(); return; }
+
+      const existingId = document.getElementById("editId").value;
+      const type = document.getElementById("editType").value;
+      const mood = document.getElementById("editMood").value;
+      const duration = parseInt(document.getElementById("editDuration").value, 10) || 110;
+      const patch = {
+        title: document.getElementById("editTitle").value.trim(),
+        type: type,
+        typeLabel: type === "movie" ? "فيلم مصري" : "مسلسل مصري",
+        mood: mood,
+        moodLabel: MOOD_LABELS[mood],
+        year: parseInt(document.getElementById("editYear").value, 10) || 2026,
+        duration: duration,
+        timeCategory: type === "series" ? "series" : (duration < 105 ? "short" : "medium"),
+        poster: document.getElementById("editPosterUrl").value.trim() || REAL_PHOTO_POOL[0],
+        trailerUrl: document.getElementById("editTrailerUrl").value.trim(),
+        description: document.getElementById("editDesc").value.trim()
+      };
+      if (!patch.title) return;
+      const dupKey = normalizeTitle(patch.title);
+      const clash = mediaLibrary.some(function (x) {
+        return normalizeTitle(x.title) === dupKey && String(x.id) !== String(existingId || "");
+      });
+      if (clash) {
+        alert("العمل ده موجود بالفعل في القائمة، مش هينفع يتضاف مرتين.");
+        return;
+      }
+
+      if (existingId) {
+        const idNum = parseInt(existingId, 10);
+        const customIndex = customItems.findIndex(function (x) { return x.id === idNum; });
+        if (customIndex !== -1) {
+          customItems[customIndex] = Object.assign({}, customItems[customIndex], patch);
+          writeJSON(ADDED_KEY, customItems);
+        } else {
+          catalogEdits[idNum] = Object.assign({}, catalogEdits[idNum] || {}, patch);
+          writeJSON(EDITS_KEY, catalogEdits);
+        }
+      } else {
+        const item = Object.assign({ id: Date.now(), trailerUrl: "" }, patch);
+        customItems.unshift(item);
+        writeJSON(ADDED_KEY, customItems);
+      }
+
+      mediaLibrary = buildLibrary();
+      applyFilters(currentPage);
+      closeEditModal();
+    });
+
+    function deleteItem(id) {
+      if (!ownerMode) return;
+      if (!confirm("تحذف العمل ده نهائيًا؟")) return;
+      customItems = customItems.filter(function (x) { return x.id !== id; });
+      writeJSON(ADDED_KEY, customItems);
+      if (catalogEdits[id]) { delete catalogEdits[id]; writeJSON(EDITS_KEY, catalogEdits); }
+      mediaLibrary = buildLibrary();
+      applyFilters(currentPage);
+    }
+
+    // ===== وضع المالك: ضغط طويل على اسم الموقع + كود =====
+    function ensureFromTemplate(templateId, elementId) {
+      if (document.getElementById(elementId)) return;
+      const tpl = document.getElementById(templateId);
+      if (!tpl) return;
+      document.body.appendChild(tpl.content.cloneNode(true));
+    }
+
+    function ensureOwnerGate() { ensureFromTemplate("tplOwnerGate", "ownerGate"); }
+    function ensureEditModal() { ensureFromTemplate("tplEditModal", "editModal"); }
+
+    function ensureOwnerControls() {
+      if (!ownerMode) return;
+      const nav = document.querySelector(".nav-actions");
+      if (nav && !document.getElementById("ownerAddBtn")) {
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.id = "ownerAddBtn";
+        addBtn.className = "btn btn-secondary";
+        addBtn.textContent = "+ إضافة";
+        addBtn.onclick = function () { openEditModal(null); };
+        nav.appendChild(addBtn);
+      }
+      const editSlot = document.getElementById("ownerEditSlot");
+      if (editSlot && !editSlot.firstChild) {
+        editSlot.innerHTML = '<button id="editFromPlayerBtn" type="button" class="btn btn-edit">✎ تعديل البيانات</button>';
+      }
+    }
+
+    function applyOwnerMode() {
+      document.body.classList.toggle("owner-mode", ownerMode);
+      ensureOwnerControls();
+    }
+
+    function openOwnerGate() {
+      if (ownerMode) return;
+      ensureOwnerGate();
+      document.getElementById("ownerGateError").textContent = "";
+      document.getElementById("ownerCodeInput").value = "";
+      document.getElementById("ownerGate").classList.add("active");
+      document.getElementById("ownerCodeInput").focus();
+    }
+
+    function closeOwnerGate() {
+      document.getElementById("ownerGate").classList.remove("active");
+    }
+
+    function submitOwnerCode() {
+      const value = document.getElementById("ownerCodeInput").value.trim();
+      if (value && titleId(value) === OWNER_CODE_HASH) {
+        ownerMode = true;
+        try { sessionStorage.setItem(OWNER_KEY, "1"); } catch (e) {}
+        applyOwnerMode();
+        applyFilters(currentPage);
+        closeOwnerGate();
+      } else {
+        document.getElementById("ownerGateError").textContent = "الكود غلط.";
+      }
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (!e.target || e.target.id !== "ownerCodeInput") return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitOwnerCode();
+      }
+    });
+
+    (function bindOwnerGesture() {
+      const brand = document.getElementById("brandTitle");
+      let pressTimer = null;
+      const cancel = function () { clearTimeout(pressTimer); };
+      brand.addEventListener("pointerdown", function () {
+        cancel();
+        pressTimer = setTimeout(openOwnerGate, 1200);
+      });
+      ["pointerup", "pointerleave", "pointercancel", "pointermove"].forEach(function (ev) {
+        brand.addEventListener(ev, cancel);
+      });
+      brand.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    })();
+
+    document.getElementById("searchInput").addEventListener("input", function () { applyFilters(1); });
+
+    applyOwnerMode();
+    updateWatchlistButton();
+    applyFilters(1);
+  </script>
+</body>
+</html>
