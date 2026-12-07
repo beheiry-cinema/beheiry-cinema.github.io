@@ -1417,12 +1417,14 @@
         }
 
         list.appendChild(row);
-
-        if (ownerMode && editingEpisode === n) {
-          list.appendChild(episodeEditor(n));
-        }
       });
       panel.appendChild(list);
+
+      if (ownerMode && editingEpisode) {
+        panel.appendChild(episodeEditor(editingEpisode));
+        const editor = panel.querySelector(".episode-editor");
+        if (editor && editor.scrollIntoView) editor.scrollIntoView({ block: "nearest" });
+      }
     }
 
     function episodeEditor(n) {
