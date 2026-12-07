@@ -704,6 +704,114 @@
     .active-chip .chip-x {
       opacity: 0.85;
     }
+
+    /* ===== الحلقات ولينكات المشاهدة والتحميل (إضافة) ===== */
+    .episode-panel {
+      display: none;
+      margin-top: 14px;
+    }
+    .episode-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .episode-list {
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .episode-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .episode-row:last-child {
+      border-bottom: 0;
+    }
+    .episode-pick {
+      flex: 1 1 auto;
+      min-height: 40px;
+      min-width: 0;
+      text-align: start;
+      background: transparent;
+      border: 0;
+      color: var(--text-main);
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+    .episode-pick.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .episode-flags {
+      flex: 0 0 auto;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .episode-edit {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .episode-editor {
+      padding: 10px 10px 12px;
+      background: var(--bg-main);
+      border-bottom: 1px solid var(--border);
+    }
+    .episode-editor label,
+    .owner-link-panel label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 8px 0 4px;
+    }
+    .episode-editor-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .owner-link-panel {
+      display: none;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .owner-link-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .owner-link-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .owner-link-status {
+      display: none;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
   </style>
 </head>
 <body>
@@ -789,12 +897,19 @@
       <h2 id="modalTitle"></h2>
       <p id="modalMeta" style="color: var(--text-muted); font-size: 0.85rem;"></p>
 
+      <div id="episodePanel" class="episode-panel"></div>
+
       <div id="playerAlert" class="alert-box"></div>
 
       <div class="modal-actions">
         <a id="modalTrailerLink" class="btn" href="#" target="_blank" rel="noopener noreferrer">▶ شوف التريلر الرسمي</a>
+        <a id="modalDownloadLink" class="btn btn-download" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">⬇ تحميل</a>
         <span id="ownerEditSlot"></span>
       </div>
+
+      <p id="modalDownloadNote" class="owner-link-status">التحميل لسه مش مضاف.</p>
+
+      <div id="ownerLinkPanel" class="owner-link-panel"></div>
 
       <p id="currentVideoUrlLabel" class="url-line" dir="ltr"></p>
 
@@ -855,6 +970,16 @@
         <div class="filter-group form-full">
           <label>رابط التريلر الرسمي (يوتيوب)</label>
           <input type="url" id="editTrailerUrl" class="form-input" placeholder="https://www.youtube.com/watch?v=..." dir="ltr" />
+        </div>
+
+        <div class="filter-group form-full">
+          <label>رابط المشاهدة (اختياري)</label>
+          <input type="url" id="editVideoUrl" class="form-input" placeholder="https://..." dir="ltr" />
+        </div>
+
+        <div class="filter-group form-full">
+          <label>رابط التحميل (اختياري)</label>
+          <input type="url" id="editDownloadUrl" class="form-input" placeholder="https://..." dir="ltr" />
         </div>
 
         <div class="filter-group form-full">
@@ -1006,6 +1131,10 @@
         year: parseInt(row.year, 10) || 2026,
         poster: row.poster ? String(row.poster).trim() : REAL_PHOTO_POOL[numId % REAL_PHOTO_POOL.length],
         trailerUrl: row.trailer_url ? String(row.trailer_url).trim() : "",
+        videoUrl: row.video_url ? String(row.video_url).trim() : "",
+        downloadUrl: row.download_url ? String(row.download_url).trim() : "",
+        episodeUrls: (row.episode_urls && typeof row.episode_urls === "object") ? row.episode_urls : {},
+        episodeDownloads: (row.episode_downloads && typeof row.episode_downloads === "object") ? row.episode_downloads : {},
         description: row.description ? String(row.description).trim() : "",
         isCustom: !!row.is_custom
       };
@@ -1015,7 +1144,7 @@
     async function loadWorks() {
       const res = await sb
         .from("works")
-        .select("id,title,type,year,moods,runtime,episodes,description,trailer_url,poster,is_custom,sort_order")
+        .select("id,title,type,year,moods,runtime,episodes,description,trailer_url,video_url,download_url,episode_urls,episode_downloads,poster,is_custom,sort_order")
         .order("sort_order", { ascending: false })
         .order("id", { ascending: false })
         .limit(2000);
@@ -1068,7 +1197,7 @@
 
     function cardHTML(item) {
       const isSaved = watchlist.indexOf(item.id) !== -1;
-      const mainLabel = item.trailerUrl ? "▶ التريلر" : "▶ مشاهدة";
+      const mainLabel = (item.trailerUrl && !item.videoUrl) ? "▶ التريلر" : "▶ مشاهدة";
       return '' +
         '<div class="poster-wrapper" role="button" tabindex="0" onclick="openPlayer(' + item.id + ')">' +
           '<img src="' + esc(item.poster) + '" alt="' + esc(item.title) + '" loading="lazy" />' +
@@ -1179,12 +1308,390 @@
       applyFilters(1);
     }
 
+    // ===== الحلقات ولينكات المشاهدة والتحميل =====
+    let selectedEpisode = 0;
+    let editingEpisode = 0;
+
+    function episodeNumbers(item) {
+      const n = item && item.episodeCount ? item.episodeCount : 0;
+      const arr = [];
+      for (let i = 1; i <= n; i++) arr.push(i);
+      return arr;
+    }
+
+    function isSeriesWithEpisodes(item) {
+      return !!item && item.type === "series" && (item.episodeCount || 0) > 0;
+    }
+
+    function linkValue(map, ep) {
+      if (!map || typeof map !== "object") return "";
+      const v = map[String(ep)];
+      return v == null ? "" : String(v).trim();
+    }
+
+    function episodeWatchOf(item, ep) {
+      return linkValue(item.episodeUrls, ep);
+    }
+
+    function episodeDownloadOf(item, ep) {
+      return linkValue(item.episodeDownloads, ep);
+    }
+
+    // المشاهدة: لينك الحلقة، وبعده لينك العمل، وبعده التريلر الرسمي
+    function watchTargetFor(item, ep) {
+      if (ep) {
+        const eu = episodeWatchOf(item, ep);
+        if (eu) return { url: eu, kind: "episode" };
+      }
+      if (item.videoUrl) return { url: item.videoUrl, kind: "work" };
+      if (item.trailerUrl) return { url: item.trailerUrl, kind: "trailer" };
+      return { url: "", kind: "" };
+    }
+
+    // التحميل: لينك الحلقة، وبعده لينك العمل
+    function downloadTargetFor(item, ep) {
+      if (ep) {
+        const ed = episodeDownloadOf(item, ep);
+        if (ed) return ed;
+      }
+      return item.downloadUrl || "";
+    }
+
+    function linkFlags(item, ep) {
+      const w = watchTargetFor(item, ep);
+      const d = downloadTargetFor(item, ep);
+      const parts = [];
+      if (w.url) parts.push(w.kind === "trailer" ? "تريلر ✓" : "مشاهدة ✓");
+      if (d) parts.push("تحميل ✓");
+      return parts.length ? parts.join(" · ") : "لسه مفيش لينك";
+    }
+
+    function renderEpisodePanel() {
+      const panel = document.getElementById("episodePanel");
+      if (!panel) return;
+      panel.innerHTML = "";
+      const item = currentPlayingItem;
+      if (!isSeriesWithEpisodes(item)) {
+        panel.style.display = "none";
+        return;
+      }
+      panel.style.display = "block";
+
+      const head = document.createElement("div");
+      head.className = "episode-panel-head";
+      const title = document.createElement("span");
+      title.textContent = "اختار الحلقة (" + item.episodeCount + " حلقة)";
+      head.appendChild(title);
+      const picked = document.createElement("span");
+      picked.textContent = selectedEpisode ? "مختار: الحلقة " + selectedEpisode : "لسه مفيش حلقة مختارة";
+      head.appendChild(picked);
+      panel.appendChild(head);
+
+      const list = document.createElement("div");
+      list.className = "episode-list";
+      list.id = "episodeList";
+      episodeNumbers(item).forEach(function (n) {
+        const row = document.createElement("div");
+        row.className = "episode-row";
+
+        const pick = document.createElement("button");
+        pick.type = "button";
+        pick.className = "episode-pick" + (n === selectedEpisode ? " active" : "");
+        pick.textContent = "الحلقة " + n;
+        pick.onclick = function () { selectEpisode(n); };
+        row.appendChild(pick);
+
+        const flags = document.createElement("span");
+        flags.className = "episode-flags";
+        flags.textContent = linkFlags(item, n);
+        row.appendChild(flags);
+
+        if (ownerMode) {
+          const edit = document.createElement("button");
+          edit.type = "button";
+          edit.className = "episode-edit";
+          edit.textContent = "✎";
+          edit.setAttribute("aria-label", "لينكات الحلقة " + n);
+          edit.onclick = function () { editingEpisode = (editingEpisode === n ? 0 : n); renderEpisodePanel(); };
+          row.appendChild(edit);
+        }
+
+        list.appendChild(row);
+
+        if (ownerMode && editingEpisode === n) {
+          list.appendChild(episodeEditor(n));
+        }
+      });
+      panel.appendChild(list);
+    }
+
+    function episodeEditor(n) {
+      const item = currentPlayingItem;
+      const box = document.createElement("div");
+      box.className = "episode-editor";
+
+      const l1 = document.createElement("label");
+      l1.textContent = "رابط مشاهدة الحلقة " + n;
+      box.appendChild(l1);
+      const i1 = document.createElement("input");
+      i1.type = "url";
+      i1.className = "form-input";
+      i1.id = "episodeWatchInput";
+      i1.dir = "ltr";
+      i1.placeholder = "https://...";
+      i1.value = episodeWatchOf(item, n);
+      box.appendChild(i1);
+
+      const l2 = document.createElement("label");
+      l2.textContent = "رابط تحميل الحلقة " + n;
+      box.appendChild(l2);
+      const i2 = document.createElement("input");
+      i2.type = "url";
+      i2.className = "form-input";
+      i2.id = "episodeDownloadInput";
+      i2.dir = "ltr";
+      i2.placeholder = "https://...";
+      i2.value = episodeDownloadOf(item, n);
+      box.appendChild(i2);
+
+      const actions = document.createElement("div");
+      actions.className = "episode-editor-actions";
+      const save = document.createElement("button");
+      save.type = "button";
+      save.className = "btn";
+      save.textContent = "حفظ";
+      save.onclick = function () { saveEpisodeLinks(n); };
+      actions.appendChild(save);
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "btn btn-secondary";
+      cancel.textContent = "إلغاء";
+      cancel.onclick = function () { editingEpisode = 0; renderEpisodePanel(); };
+      actions.appendChild(cancel);
+      box.appendChild(actions);
+
+      const status = document.createElement("p");
+      status.className = "owner-link-status";
+      status.id = "episodeLinkStatus";
+      status.style.display = "block";
+      status.textContent = "لو سبت المكان فاضي يبقى مفيش لينك.";
+      box.appendChild(status);
+
+      return box;
+    }
+
+    function validLink(value) {
+      return !value || /^https?:\/\//i.test(value);
+    }
+
+    function setMapValue(map, ep, value) {
+      const next = Object.assign({}, map || {});
+      if (value) next[String(ep)] = value;
+      else delete next[String(ep)];
+      return next;
+    }
+
+    async function saveEpisodeLinks(n) {
+      const item = currentPlayingItem;
+      const watchInput = document.getElementById("episodeWatchInput");
+      const downInput = document.getElementById("episodeDownloadInput");
+      const status = document.getElementById("episodeLinkStatus");
+      if (!item || !watchInput || !downInput || !status) return;
+      const watchValue = watchInput.value.trim();
+      const downValue = downInput.value.trim();
+      if (!validLink(watchValue) || !validLink(downValue)) {
+        status.textContent = "اللينك لازم يبدأ بـ http أو https.";
+        return;
+      }
+      const nextWatch = setMapValue(item.episodeUrls, n, watchValue);
+      const nextDown = setMapValue(item.episodeDownloads, n, downValue);
+      status.textContent = "بيسجل...";
+      const result = await sb.from("works").update({
+        episode_urls: nextWatch,
+        episode_downloads: nextDown,
+        updated_at: new Date().toISOString()
+      }).eq("id", Number(item.id));
+      if (result.error) {
+        status.textContent = "مش قادر أحفظ اللينكات دلوقتي: " + result.error.message;
+        return;
+      }
+      item.episodeUrls = nextWatch;
+      item.episodeDownloads = nextDown;
+      editingEpisode = 0;
+      renderEpisodePanel();
+      renderWatchState();
+      applyFilters(currentPage);
+    }
+
+    function renderWatchState() {
+      const item = currentPlayingItem;
+      if (!item) return;
+      const trailer = document.getElementById("modalTrailerLink");
+      const alertBox = document.getElementById("playerAlert");
+      const urlLine = document.getElementById("currentVideoUrlLabel");
+      const downLink = document.getElementById("modalDownloadLink");
+      const downNote = document.getElementById("modalDownloadNote");
+      const series = isSeriesWithEpisodes(item);
+
+      if (series && !selectedEpisode) {
+        trailer.removeAttribute("href");
+        trailer.style.display = "none";
+        alertBox.textContent = "اختار الحلقة الأول، وبعدها يظهر زرار المشاهدة.";
+        alertBox.style.display = "block";
+        urlLine.textContent = "";
+        urlLine.style.display = "none";
+        downLink.style.display = "none";
+        downLink.removeAttribute("href");
+        downNote.textContent = "اختار الحلقة الأول عشان يظهر لينك التحميل.";
+        downNote.style.display = "block";
+        return;
+      }
+
+      const ep = series ? selectedEpisode : 0;
+      const target = watchTargetFor(item, ep);
+
+      if (!target.url) {
+        trailer.removeAttribute("href");
+        trailer.style.display = "none";
+        alertBox.textContent = series
+          ? "الحلقة " + ep + " لسه ملهاش لينك مشاهدة، والعمل مش مضاف له تريلر."
+          : "التريلر الرسمي مش مضاف للعمل ده لسه.";
+        alertBox.style.display = "block";
+        urlLine.textContent = "";
+        urlLine.style.display = "none";
+      } else {
+        trailer.href = target.url;
+        trailer.style.display = "inline-flex";
+        if (target.kind === "episode") {
+          trailer.textContent = "▶ مشاهدة الحلقة " + ep;
+        } else if (target.kind === "work") {
+          trailer.textContent = series ? "▶ مشاهدة الحلقة " + ep : "▶ مشاهدة";
+        } else {
+          trailer.textContent = "▶ شوف التريلر الرسمي";
+        }
+        if (target.kind === "trailer" && series) {
+          alertBox.textContent = "الحلقة " + ep + " لسه ملهاش لينك مشاهدة، اللي هيتفتح ده تريلر العمل الرسمي.";
+          alertBox.style.display = "block";
+        } else {
+          alertBox.textContent = "";
+          alertBox.style.display = "none";
+        }
+        urlLine.textContent = target.url;
+        urlLine.style.display = "block";
+      }
+
+      const down = downloadTargetFor(item, ep);
+      if (down) {
+        downLink.href = down;
+        downLink.style.display = "inline-flex";
+        downNote.style.display = "none";
+        downNote.textContent = "";
+      } else {
+        downLink.removeAttribute("href");
+        downLink.style.display = "none";
+        downNote.textContent = series
+          ? "تحميل الحلقة " + ep + " لسه مش مضاف."
+          : "تحميل العمل ده لسه مش مضاف.";
+        downNote.style.display = "block";
+      }
+    }
+
+    function renderOwnerLinkPanel() {
+      const panel = document.getElementById("ownerLinkPanel");
+      if (!panel) return;
+      panel.innerHTML = "";
+      const item = currentPlayingItem;
+      if (!ownerMode || !item) {
+        panel.style.display = "none";
+        return;
+      }
+      panel.style.display = "block";
+      const series = isSeriesWithEpisodes(item);
+
+      const title = document.createElement("p");
+      title.className = "owner-link-title";
+      title.textContent = series ? "لينكات المسلسل كله (بتتفتح لو الحلقة ملهاش لينك)" : "لينكات الفيلم";
+      panel.appendChild(title);
+
+      const l1 = document.createElement("label");
+      l1.textContent = "رابط المشاهدة";
+      panel.appendChild(l1);
+      const i1 = document.createElement("input");
+      i1.type = "url";
+      i1.className = "form-input";
+      i1.id = "ownerWorkWatchInput";
+      i1.dir = "ltr";
+      i1.placeholder = "https://...";
+      i1.value = item.videoUrl || "";
+      panel.appendChild(i1);
+
+      const l2 = document.createElement("label");
+      l2.textContent = "رابط التحميل";
+      panel.appendChild(l2);
+      const i2 = document.createElement("input");
+      i2.type = "url";
+      i2.className = "form-input";
+      i2.id = "ownerWorkDownloadInput";
+      i2.dir = "ltr";
+      i2.placeholder = "https://...";
+      i2.value = item.downloadUrl || "";
+      panel.appendChild(i2);
+
+      const row = document.createElement("div");
+      row.className = "owner-link-row";
+      const save = document.createElement("button");
+      save.type = "button";
+      save.className = "btn";
+      save.textContent = "حفظ لينكات العمل";
+      save.onclick = function () { saveWorkLinks(); };
+      row.appendChild(save);
+      panel.appendChild(row);
+
+      const status = document.createElement("p");
+      status.className = "owner-link-status";
+      status.id = "ownerLinkStatus";
+      status.style.display = "block";
+      status.textContent = "لو سبت المكان فاضي يبقى مفيش لينك، والزائر هيشوف إنه لسه مش مضاف.";
+      panel.appendChild(status);
+    }
+
+    async function saveWorkLinks() {
+      const item = currentPlayingItem;
+      const watchInput = document.getElementById("ownerWorkWatchInput");
+      const downInput = document.getElementById("ownerWorkDownloadInput");
+      const status = document.getElementById("ownerLinkStatus");
+      if (!item || !watchInput || !downInput || !status) return;
+      const watchValue = watchInput.value.trim();
+      const downValue = downInput.value.trim();
+      if (!validLink(watchValue) || !validLink(downValue)) {
+        status.textContent = "اللينك لازم يبدأ بـ http أو https.";
+        return;
+      }
+      status.textContent = "بيسجل...";
+      const result = await sb.from("works").update({
+        video_url: watchValue,
+        download_url: downValue,
+        updated_at: new Date().toISOString()
+      }).eq("id", Number(item.id));
+      if (result.error) {
+        status.textContent = "مش قادر أحفظ اللينكات دلوقتي: " + result.error.message;
+        return;
+      }
+      item.videoUrl = watchValue;
+      item.downloadUrl = downValue;
+      status.textContent = "اتحفظ.";
+      renderWatchState();
+      applyFilters(currentPage);
+    }
+
     function openPlayer(id) {
       const item = mediaLibrary.find(function (m) { return m.id === id; });
       if (!item) return;
       ensureOwnerControls();
 
       currentPlayingItem = item;
+      selectedEpisode = 0;
+      editingEpisode = 0;
       document.getElementById("modalTitle").textContent = item.title;
       const metaDuration = item.type === "series"
         ? (item.episodeLabel ? item.episodeLabel : (item.episodeCount ? item.episodeCount + " حلقة" : (item.duration ? item.duration + " دقيقة للحلقة" : "")))
@@ -1192,24 +1699,9 @@
       document.getElementById("modalMeta").textContent = [item.year, item.moodLabel, item.typeLabel, metaDuration].filter(Boolean).join(" • ");
       document.getElementById("modalDesc").textContent = item.description;
 
-      const trailer = document.getElementById("modalTrailerLink");
-      const alertBox = document.getElementById("playerAlert");
-      const urlLine = document.getElementById("currentVideoUrlLabel");
-
-      if (item.trailerUrl) {
-        trailer.href = item.trailerUrl;
-        trailer.style.display = "inline-flex";
-        alertBox.style.display = "none";
-        urlLine.textContent = item.trailerUrl;
-        urlLine.style.display = "block";
-      } else {
-        trailer.removeAttribute("href");
-        trailer.style.display = "none";
-        alertBox.textContent = "التريلر الرسمي مش مضاف للعمل ده لسه.";
-        alertBox.style.display = "block";
-        urlLine.textContent = "";
-        urlLine.style.display = "none";
-      }
+      renderEpisodePanel();
+      renderWatchState();
+      renderOwnerLinkPanel();
 
       const editBtn = document.getElementById("editFromPlayerBtn");
       if (editBtn) {
@@ -1222,9 +1714,17 @@
       document.getElementById("playerModal").classList.add("active");
     }
 
+    function selectEpisode(n) {
+      selectedEpisode = n;
+      renderEpisodePanel();
+      renderWatchState();
+    }
+
     function closePlayerModal() {
       document.getElementById("playerModal").classList.remove("active");
       currentPlayingItem = null;
+      selectedEpisode = 0;
+      editingEpisode = 0;
     }
 
     function openEditModal(id) {
@@ -1250,6 +1750,8 @@
         document.getElementById("editDuration").value = item.duration;
         document.getElementById("editPosterUrl").value = item.poster || "";
         document.getElementById("editTrailerUrl").value = item.trailerUrl || "";
+        document.getElementById("editVideoUrl").value = item.videoUrl || "";
+        document.getElementById("editDownloadUrl").value = item.downloadUrl || "";
         document.getElementById("editDesc").value = item.description || "";
       }
 
@@ -1289,6 +1791,8 @@
         runtime: duration,
         description: document.getElementById("editDesc").value.trim(),
         trailer_url: document.getElementById("editTrailerUrl").value.trim(),
+        video_url: document.getElementById("editVideoUrl").value.trim(),
+        download_url: document.getElementById("editDownloadUrl").value.trim(),
         poster: document.getElementById("editPosterUrl").value.trim() || null,
         updated_at: new Date().toISOString()
       };
