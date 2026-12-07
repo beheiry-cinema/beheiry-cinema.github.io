@@ -1855,8 +1855,15 @@
     function ensureEditModal() { ensureFromTemplate("tplEditModal", "editModal"); }
 
     function ensureOwnerControls() {
-      if (!ownerMode) return;
       const nav = document.querySelector(".nav-actions");
+      if (!ownerMode) {
+        // خروج من وضع المالك: نشيل أزرار المالك من الهيدر
+        ["ownerAddBtn", "ownerLogoutBtn"].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.remove();
+        });
+        return;
+      }
       if (nav && !document.getElementById("ownerAddBtn")) {
         const addBtn = document.createElement("button");
         addBtn.type = "button";
@@ -1866,10 +1873,31 @@
         addBtn.onclick = function () { openEditModal(null); };
         nav.appendChild(addBtn);
       }
+      if (nav && !document.getElementById("ownerLogoutBtn")) {
+        const outBtn = document.createElement("button");
+        outBtn.type = "button";
+        outBtn.id = "ownerLogoutBtn";
+        outBtn.className = "btn btn-secondary";
+        outBtn.textContent = "خروج";
+        outBtn.onclick = function () { ownerSignOut(); };
+        nav.appendChild(outBtn);
+      }
       const editSlot = document.getElementById("ownerEditSlot");
       if (editSlot && !editSlot.firstChild) {
         editSlot.innerHTML = '<button id="editFromPlayerBtn" type="button" class="btn btn-edit">✎ تعديل البيانات</button>';
       }
+    }
+
+    async function ownerSignOut() {
+      try { await sb.auth.signOut(); } catch (e) {}
+      ownerMode = false;
+      selectedEpisode = 0;
+      editingEpisode = 0;
+      closePlayerModal();
+      const editModal = document.getElementById("editModal");
+      if (editModal) editModal.classList.remove("active");
+      applyOwnerMode();
+      applyFilters(currentPage);
     }
 
     function applyOwnerMode() {
