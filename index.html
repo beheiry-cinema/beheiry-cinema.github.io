@@ -965,7 +965,6 @@
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const WATCHLIST_KEY = "elboheiry_watchlist_v2";
-    const OWNER_KEY = "elboheiry_owner";
 
     function readJSON(key, fallback) {
       try {
@@ -983,10 +982,8 @@
     }
 
     let watchlist = readJSON(WATCHLIST_KEY, []);
+    // وضع المالك بيتفتح بس لما يكون فيه جلسة دخول حقيقية على السيرفر
     let ownerMode = false;
-    try {
-      ownerMode = sessionStorage.getItem(OWNER_KEY) === "1";
-    } catch (e) {}
 
     // صف من قاعدة البيانات -> شكل العمل اللي الصفحة بتفهمه
     function rowToItem(row) {
@@ -1388,7 +1385,6 @@
         return;
       }
       ownerMode = true;
-      try { sessionStorage.setItem(OWNER_KEY, "1"); } catch (e) {}
       applyOwnerMode();
       applyFilters(currentPage);
       closeOwnerGate();
