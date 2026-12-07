@@ -1006,10 +1006,11 @@
   <div class="owner-gate" id="ownerGate">
     <div class="owner-gate-box">
       <h3>وضع المالك</h3>
-      <p>اكتب كود المالك عشان تظهر أزرار الإضافة والتعديل.</p>
+      <p id="ownerGateHint">اكتب كود المالك عشان تظهر أزرار الإضافة والتعديل.</p>
       <input type="password" id="ownerCodeInput" autocomplete="off" />
       <div class="owner-gate-actions">
-        <button class="btn" onclick="submitOwnerCode()">دخول</button>
+        <button class="btn" id="ownerGateEnterBtn" onclick="submitOwnerCode()">دخول</button>
+        <button class="btn btn-secondary" id="ownerSignOutBtn" onclick="ownerSignOut()" style="display:none;">خروج من وضع المالك</button>
         <button class="btn btn-secondary" onclick="closeOwnerGate()">إلغاء</button>
       </div>
       <p class="owner-gate-error" id="ownerGateError"></p>
@@ -1858,7 +1859,7 @@
       const nav = document.querySelector(".nav-actions");
       if (!ownerMode) {
         // خروج من وضع المالك: نشيل أزرار المالك من الهيدر
-        ["ownerAddBtn", "ownerLogoutBtn"].forEach(function (id) {
+        ["ownerAddBtn"].forEach(function (id) {
           const el = document.getElementById(id);
           if (el) el.remove();
         });
@@ -1873,15 +1874,6 @@
         addBtn.onclick = function () { openEditModal(null); };
         nav.appendChild(addBtn);
       }
-      if (nav && !document.getElementById("ownerLogoutBtn")) {
-        const outBtn = document.createElement("button");
-        outBtn.type = "button";
-        outBtn.id = "ownerLogoutBtn";
-        outBtn.className = "btn btn-secondary";
-        outBtn.textContent = "خروج";
-        outBtn.onclick = function () { ownerSignOut(); };
-        nav.appendChild(outBtn);
-      }
       const editSlot = document.getElementById("ownerEditSlot");
       if (editSlot && !editSlot.firstChild) {
         editSlot.innerHTML = '<button id="editFromPlayerBtn" type="button" class="btn btn-edit">✎ تعديل البيانات</button>';
@@ -1891,6 +1883,7 @@
     async function ownerSignOut() {
       try { await sb.auth.signOut(); } catch (e) {}
       ownerMode = false;
+      closeOwnerGate();
       selectedEpisode = 0;
       editingEpisode = 0;
       closePlayerModal();
@@ -1906,12 +1899,27 @@
     }
 
     function openOwnerGate() {
-      if (ownerMode) return;
       ensureOwnerGate();
-      document.getElementById("ownerGateError").textContent = "";
-      document.getElementById("ownerCodeInput").value = "";
+      const errBox = document.getElementById("ownerGateError");
+      const codeInput = document.getElementById("ownerCodeInput");
+      const hint = document.getElementById("ownerGateHint");
+      const enterBtn = document.getElementById("ownerGateEnterBtn");
+      const outBtn = document.getElementById("ownerSignOutBtn");
+      if (errBox) errBox.textContent = "";
+      if (codeInput) codeInput.value = "";
+      if (ownerMode) {
+        if (hint) hint.textContent = "إنت داخل بوضع المالك. تقدر تخرج من هنا وترجع لوضع الزائر.";
+        if (codeInput) codeInput.style.display = "none";
+        if (enterBtn) enterBtn.style.display = "none";
+        if (outBtn) outBtn.style.display = "inline-flex";
+      } else {
+        if (hint) hint.textContent = "اكتب كود المالك عشان تظهر أزرار الإضافة والتعديل.";
+        if (codeInput) codeInput.style.display = "block";
+        if (enterBtn) enterBtn.style.display = "inline-flex";
+        if (outBtn) outBtn.style.display = "none";
+      }
       document.getElementById("ownerGate").classList.add("active");
-      document.getElementById("ownerCodeInput").focus();
+      if (!ownerMode && codeInput) codeInput.focus();
     }
 
     function closeOwnerGate() {
