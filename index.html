@@ -181,6 +181,35 @@
       outline: none;
     }
 
+    .form-input.invalid {
+      border-color: #ff5a5f;
+    }
+
+    .form-hint {
+      margin: 6px 0 0;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .form-error {
+      display: none;
+      margin: 6px 0 0;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      font-weight: 700;
+      color: #ff8a8d;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    .form-error.pending {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
     .mood-actions {
       grid-column: 1 / -1;
       display: flex;
@@ -969,7 +998,9 @@
 
         <div class="filter-group form-full">
           <label>رابط صورة العمل (اختياري)</label>
-          <input type="url" id="editPosterUrl" class="form-input" placeholder="https://..." dir="ltr" />
+          <input type="text" id="editPosterUrl" class="form-input" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://..." dir="ltr" />
+          <p class="form-hint">الصق لينك الصورة نفسه (لازم اللينك يفتح صورة)، أو لينك مشاركة من Google Drive.</p>
+          <p class="form-error" id="editPosterError"></p>
         </div>
 
         <div class="filter-group form-full">
@@ -1116,6 +1147,93 @@
     // وضع المالك بيتفتح بس لما يكون فيه جلسة دخول حقيقية على السيرفر
     let ownerMode = false;
 
+    // ===== صورة العمل: تحويل اللينك اللي بيتلصق من الموبايل لحاجة الصورة تقدر تحملها =====
+    const POSTER_FALLBACK = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900">' +
+      '<rect width="600" height="900" fill="#141a26"/>' +
+      '<g fill="none" stroke="#3a475c" stroke-width="9" stroke-linejoin="round">' +
+      '<rect x="195" y="345" width="210" height="150" rx="14"/>' +
+      '<path d="M195 440h210M250 345v-26h100v26M250 495v26h100v-26"/>' +
+      '</g></svg>'
+    );
+
+    const IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|avif|bmp|svg)(?:[?#].*)?$/i;
+    const IMAGE_HOST_RE = /(?:^|\.)(?:unsplash\.com|imgur\.com|googleusercontent\.com|githubusercontent\.com|elcinema\.com|cloudfront\.net|akamaized\.net|media-amazon\.com|blogspot\.com|fbcdn\.net|cdninstagram\.com|pinimg\.com|tmdb\.org|wikipedia\.org|staticflickr\.com)$/i;
+
+    // لينك مشاركة جوجل درايف -> لينك صورة مباشر
+    function driveImageUrl(u) {
+      let id = "";
+      const m1 = u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})/);
+      const m2 = u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([A-Za-z0-9_-]{10,})/);
+      const m3 = u.match(/drive\.google\.com\/thumbnail\?(?:[^#]*&)?id=([A-Za-z0-9_-]{10,})/);
+      const m4 = u.match(/lh3\.googleusercontent\.com\/d\/([A-Za-z0-9_-]{10,})/);
+      if (m1) id = m1[1];
+      else if (m2) id = m2[1];
+      else if (m3) id = m3[1];
+      else if (m4) id = m4[1];
+      if (!id) return "";
+      return "https://drive.google.com/thumbnail?id=" + id + "&sz=w1200";
+    }
+
+    // بيتأكد إن اللي اتلصق رابط صورة، ويرجّع رسالة واضحة لو مش صالح
+    function posterLinkInfo(raw) {
+      const value = String(raw == null ? "" : raw).trim();
+      if (!value) return { ok: true, url: "" };
+      if (/\s/.test(value)) {
+        return { ok: false, message: "اللينك فيه مسافة في النص. امسح اللي في الخانة الأول، وبعدين الصق اللينك لوحده." };
+      }
+      const schemes = value.match(/https?:\/\//gi) || [];
+      if (schemes.length > 1 || !/^https?:\/\//i.test(value)) {
+        return { ok: false, message: "الخانة فيها أكتر من لينك ملزوقين في بعض. امسح اللي في الخانة خالص، وبعدين الصق لينك الصورة لوحده." };
+      }
+      if (/^http:\/\//i.test(value)) {
+        return { ok: false, message: "اللينك لازم يبدأ بـ https مش http عشان يفتح على الموقع." };
+      }
+      let parsed = null;
+      try { parsed = new URL(value); } catch (e) {
+        return { ok: false, message: "اللينك مش مفهوم. لازم يبدأ بـ https:// ويكون رابط كامل." };
+      }
+      const drive = driveImageUrl(value);
+      if (drive) return { ok: true, url: drive, kind: "drive" };
+      if (/(?:^|\.)google\./i.test(parsed.hostname)) {
+        const inner = parsed.searchParams.get("imgurl") || parsed.searchParams.get("q") || "";
+        if (inner && /^https?:\/\//i.test(inner)) return posterLinkInfo(inner);
+      }
+      const looksImage = IMAGE_EXT_RE.test(parsed.pathname) || IMAGE_EXT_RE.test(value) || IMAGE_HOST_RE.test(parsed.hostname);
+      if (!looksImage) {
+        return { ok: false, message: "اللينك ده صفحة مش صورة. افتح الصورة نفسها، واضغط عليها طويل وبعدين «نسخ رابط الصورة» أو «فتح الصورة في تاب جديد»، والصق اللينك هنا." };
+      }
+      return { ok: true, url: value, kind: "direct" };
+    }
+
+    // بيجرب اللينك زي المتصفح ما بيعمله بالظبط: يا يفتح صورة يا لأ
+    function probeImage(url) {
+      return new Promise(function (resolve) {
+        let settled = false;
+        const img = new Image();
+        const finish = function (ok) {
+          if (settled) return;
+          settled = true;
+          img.onload = null;
+          img.onerror = null;
+          resolve(ok);
+        };
+        img.onload = function () { finish(img.naturalWidth > 0 && img.naturalHeight > 0); };
+        img.onerror = function () { finish(false); };
+        setTimeout(function () { finish(false); }, 12000);
+        img.src = url;
+      });
+    }
+
+    function showPosterMessage(message, isPending) {
+      const box = document.getElementById("editPosterError");
+      const input = document.getElementById("editPosterUrl");
+      if (!box) return;
+      box.textContent = message || "";
+      box.className = "form-error" + (message ? " visible" : "") + (isPending ? " pending" : "");
+      if (input) input.classList.toggle("invalid", !!message && !isPending);
+    }
+
     // صف من قاعدة البيانات -> شكل العمل اللي الصفحة بتفهمه
     function rowToItem(row) {
       const type = row.type === "series" ? "series" : "movie";
@@ -1135,7 +1253,11 @@
         episodeLabel: "",
         timeCategory: type === "series" ? "series" : (dur ? (dur < 105 ? "short" : "medium") : "unknown"),
         year: parseInt(row.year, 10) || 2026,
-        poster: row.poster ? String(row.poster).trim() : REAL_PHOTO_POOL[numId % REAL_PHOTO_POOL.length],
+        posterRaw: row.poster ? String(row.poster).trim() : "",
+        poster: (function () {
+          const info = posterLinkInfo(row.poster ? String(row.poster).trim() : "");
+          return info.ok && info.url ? info.url : REAL_PHOTO_POOL[numId % REAL_PHOTO_POOL.length];
+        })(),
         trailerUrl: row.trailer_url ? String(row.trailer_url).trim() : "",
         videoUrl: row.video_url ? String(row.video_url).trim() : "",
         downloadUrl: row.download_url ? String(row.download_url).trim() : "",
@@ -1250,6 +1372,14 @@
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML = cardHTML(item);
+        const posterImg = card.querySelector(".poster-wrapper img");
+        if (posterImg) {
+          posterImg.addEventListener("error", function () {
+            this.onerror = null;
+            this.src = POSTER_FALLBACK;
+            this.alt = item.title;
+          });
+        }
         grid.appendChild(card);
       });
 
@@ -1758,7 +1888,8 @@
         document.getElementById("editYear").value = item.year;
         document.getElementById("editDuration").value = item.duration;
         document.getElementById("editEpisodes").value = item.episodeCount || 0;
-        document.getElementById("editPosterUrl").value = item.poster || "";
+        document.getElementById("editPosterUrl").value = item.posterRaw || "";
+        showPosterMessage("");
         document.getElementById("editTrailerUrl").value = item.trailerUrl || "";
         document.getElementById("editVideoUrl").value = item.videoUrl || "";
         document.getElementById("editDownloadUrl").value = item.downloadUrl || "";
@@ -1793,6 +1924,24 @@
         return;
       }
 
+      const posterInfo = posterLinkInfo(document.getElementById("editPosterUrl").value);
+      if (!posterInfo.ok) {
+        showPosterMessage(posterInfo.message, false);
+        return;
+      }
+      let posterValue = posterInfo.url || null;
+      if (posterValue) {
+        showPosterMessage("بجرّب لينك الصورة...", true);
+        const posterLoads = await probeImage(posterValue);
+        if (!posterLoads) {
+          showPosterMessage("اللينك ده مش راضي يفتح كصورة. اتأكد إنه رابط الصورة نفسه، ولو من Google Drive خلي المشاركة «Anyone with the link» وجرب تاني.", false);
+          return;
+        }
+        showPosterMessage("");
+      } else {
+        showPosterMessage("");
+      }
+
       const epRaw = document.getElementById("editEpisodes").value.trim();
       const epVal = epRaw === "" ? null : Math.max(0, parseInt(epRaw, 10) || 0);
       const payload = {
@@ -1805,7 +1954,7 @@
         trailer_url: document.getElementById("editTrailerUrl").value.trim(),
         video_url: document.getElementById("editVideoUrl").value.trim(),
         download_url: document.getElementById("editDownloadUrl").value.trim(),
-        poster: document.getElementById("editPosterUrl").value.trim() || null,
+        poster: posterValue,
         updated_at: new Date().toISOString()
       };
       if (epVal !== null) payload.episodes = epVal;
@@ -1965,6 +2114,10 @@
     })();
 
     document.getElementById("searchInput").addEventListener("input", function () { applyFilters(1); });
+
+    document.addEventListener("input", function (e) {
+      if (e.target && e.target.id === "editPosterUrl") showPosterMessage("");
+    });
 
 
     // ===== القوائم (☰) =====
