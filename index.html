@@ -1358,7 +1358,7 @@
       const mainLabel = (item.trailerUrl && !item.videoUrl) ? "▶ التريلر" : "▶ مشاهدة";
       return '' +
         '<div class="poster-wrapper" role="button" tabindex="0" onclick="openPlayer(' + item.id + ')">' +
-          '<img src="' + esc(item.poster) + '" alt="' + esc(item.title) + '" loading="lazy" />' +
+          '<img src="' + esc(item.poster) + '" alt="' + esc(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' +
           '<span class="badge-type">' + esc(item.typeLabel) + '</span>' +
         '</div>' +
         '<div class="card-body">' +
@@ -1404,10 +1404,22 @@
         card.innerHTML = cardHTML(item);
         const posterImg = card.querySelector(".poster-wrapper img");
         if (posterImg) {
+          // البوسترات بتيجي من سيرفر خارجي؛ لو التحميل فشل لحظة الفتح بنعيد المحاولة قبل الصورة البديلة
           posterImg.addEventListener("error", function () {
-            this.onerror = null;
-            this.src = POSTER_FALLBACK;
-            this.alt = item.title;
+            const img = this;
+            const tries = Number(img.dataset.posterRetry || "0");
+            if (tries < 2) {
+              img.dataset.posterRetry = String(tries + 1);
+              const base = (img.dataset.posterBase || img.getAttribute("src") || "").split("?")[0];
+              img.dataset.posterBase = base;
+              setTimeout(function () {
+                img.src = base + "?retry=" + (tries + 1);
+              }, 700 * (tries + 1));
+              return;
+            }
+            img.onerror = null;
+            img.src = POSTER_FALLBACK;
+            img.alt = item.title;
           });
         }
         grid.appendChild(card);
