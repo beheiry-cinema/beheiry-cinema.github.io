@@ -3,6 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="كتالوج أفلام ومسلسلات مصرية: سنة العمل ومدته ووصفه وتريلره الرسمي، مع فلترة بالمزاج والوقت المتاح. 394 عمل مصري في مكان واحد." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <!-- Google Search Console verification: ضع ميتا التاج بتاع جوجل هنا (سطر واحد) -->
+  <meta name="theme-color" content="#090c10" />
+  <link rel="canonical" href="https://beheiry-cinema.github.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="البحيري سينما" />
+  <meta property="og:title" content="البحيري سينما — كتالوج أفلام ومسلسلات مصرية" />
+  <meta property="og:description" content="كتالوج أفلام ومسلسلات مصرية: سنة العمل ومدته ووصفه وتريلره الرسمي، مع فلترة بالمزاج والوقت المتاح. 394 عمل مصري في مكان واحد." />
+  <meta property="og:url" content="https://beheiry-cinema.github.io/" />
+  <meta property="og:locale" content="ar_EG" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="البحيري سينما — كتالوج أفلام ومسلسلات مصرية" />
+  <meta name="twitter:description" content="كتالوج أفلام ومسلسلات مصرية: سنة العمل ومدته ووصفه وتريلره الرسمي، مع فلترة بالمزاج والوقت المتاح. 394 عمل مصري في مكان واحد." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "البحيري سينما",
+    "url": "https://beheiry-cinema.github.io/",
+    "inLanguage": "ar",
+    "description": "كتالوج أفلام ومسلسلات مصرية: سنة العمل ومدته ووصفه وتريلره الرسمي، مع فلترة بالمزاج والوقت المتاح. 394 عمل مصري في مكان واحد."
+  }
+  </script>
   <title>البحيري لتحميل الأفلام والمسلسلات</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -2268,6 +2292,38 @@
 
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
 
+    // ===== بيانات منظمة للمكتبة (JSON-LD) عشان جوجل يفهم الأعمال =====
+    function injectLibraryJsonLd(items) {
+      try {
+        if (!items || !items.length) return;
+        const list = items.map(function (it, i) {
+          const node = {
+            "@type": it.type === "series" ? "TVSeries" : "Movie",
+            "name": it.title,
+            "inLanguage": "ar",
+            "position": i + 1
+          };
+          if (it.year) node.datePublished = String(it.year);
+          if (it.description) node.description = it.description;
+          if (it.poster && /^https:\/\//.test(it.poster)) node.image = it.poster;
+          if (it.type === "series" && it.episodeCount) node.numberOfEpisodes = it.episodeCount;
+          return node;
+        });
+        const data = {
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          "name": "مكتبة أفلام ومسلسلات مصرية",
+          "numberOfItems": items.length,
+          "itemListElement": list
+        };
+        const s = document.createElement("script");
+        s.type = "application/ld+json";
+        s.id = "libraryJsonLd";
+        s.textContent = JSON.stringify(data);
+        document.head.appendChild(s);
+      } catch (e) {}
+    }
+
     (async function startLibrary() {
       applyOwnerMode();
       updateWatchlistButton();
@@ -2280,6 +2336,7 @@
       }
       lastFilteredList = mediaLibrary;
       applyFilters(1);
+      injectLibraryJsonLd(mediaLibrary);
 
       // لو المالك دخل قبل كده في نفس التاب، نرجّع وضع المالك
       try {
