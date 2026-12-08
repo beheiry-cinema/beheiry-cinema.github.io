@@ -962,6 +962,7 @@
 
       <div class="modal-actions">
         <a id="modalTrailerLink" class="btn" href="#" target="_blank" rel="noopener noreferrer">▶ شوف التريلر الرسمي</a>
+        <a id="modalPlatformLink" class="btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">شوف على المنصة</a>
         <a id="modalDownloadLink" class="btn btn-download" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">⬇ تحميل</a>
         <span id="ownerEditSlot"></span>
       </div>
@@ -1353,9 +1354,16 @@
       applyFilters(1);
     }
 
+    // ===== وضع الفهرس: لينكات التحميل والمشاهدة مش بتتعرض للزوار =====
+    // البيانات نفسها لسه محفوظة في الداتابيز (video_url / download_url / episode_urls / episode_downloads)
+    // والتصميم زي ما هو. للرجوع: خلي SHOW_DOWNLOADS = true واعمل كوميت، وكل اللينكات ترجع تظهر.
+    const SHOW_DOWNLOADS = false;
+    // لينكات المنصات الرسمية اللي اتأكدنا منها. الشكل: { "<id>": { name: "شاهد", url: "https://..." } }
+    const PLATFORM_LINKS = {};
+
     function cardHTML(item) {
       const isSaved = watchlist.indexOf(item.id) !== -1;
-      const mainLabel = (item.trailerUrl && !item.videoUrl) ? "▶ التريلر" : "▶ مشاهدة";
+      const mainLabel = SHOW_DOWNLOADS ? ((item.trailerUrl && !item.videoUrl) ? "▶ التريلر" : "▶ مشاهدة") : "التفاصيل";
       return '' +
         '<div class="poster-wrapper" role="button" tabindex="0" onclick="openPlayer(' + item.id + ')">' +
           '<img src="' + esc(item.poster) + '" alt="' + esc(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' +
@@ -1582,7 +1590,7 @@
 
         const flags = document.createElement("span");
         flags.className = "episode-flags";
-        flags.textContent = linkFlags(item, n);
+        flags.textContent = SHOW_DOWNLOADS ? linkFlags(item, n) : "";
         row.appendChild(flags);
 
         if (ownerMode) {
@@ -1714,6 +1722,21 @@
       const downNote = document.getElementById("modalDownloadNote");
       const series = isSeriesWithEpisodes(item);
 
+      if (!SHOW_DOWNLOADS) {
+        trailer.style.display = "none";
+        trailer.removeAttribute("href");
+        alertBox.textContent = "";
+        alertBox.style.display = "none";
+        urlLine.textContent = "";
+        urlLine.style.display = "none";
+        downLink.style.display = "none";
+        downLink.removeAttribute("href");
+        downNote.textContent = "";
+        downNote.style.display = "none";
+        renderPlatformLink(item);
+        return;
+      }
+
       if (series && !selectedEpisode) {
         trailer.removeAttribute("href");
         trailer.style.display = "none";
@@ -1775,6 +1798,20 @@
           : "تحميل العمل ده لسه مش مضاف.";
         downNote.style.display = "block";
       }
+    }
+
+    function renderPlatformLink(item) {
+      const el = document.getElementById("modalPlatformLink");
+      if (!el) return;
+      const p = item ? PLATFORM_LINKS[String(item.id)] : null;
+      if (!p || !p.url) {
+        el.style.display = "none";
+        el.removeAttribute("href");
+        return;
+      }
+      el.href = p.url;
+      el.textContent = "▶ شوف على " + p.name;
+      el.style.display = "inline-flex";
     }
 
     function renderOwnerLinkPanel() {
@@ -1882,6 +1919,7 @@
 
       renderEpisodePanel();
       renderWatchState();
+      renderPlatformLink(item);
       renderOwnerLinkPanel();
 
       const editBtn = document.getElementById("editFromPlayerBtn");
