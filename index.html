@@ -882,7 +882,7 @@
 
   <section class="hero-main">
     <h1>البحيري لتحميل الأفلام والمسلسلات</h1>
-    <p>مكتبة أفلام ومسلسلات مصرية — اختار مزاجك والوقت اللي عندك، وشوف التريلر الرسمي لكل عمل</p>
+    <p>هنا تلاقي اللي بتحبه — أفلام ومسلسلات مصرية على مزاجك.</p>
 
     <div class="mood-panel">
       <div class="filter-group">
@@ -898,12 +898,17 @@
       </div>
 
       <div class="filter-group">
-        <label>2. الوقت المتاح</label>
-        <select id="timeFilter">
-          <option value="all">أي مدة</option>
-          <option value="short">أقل من 105 دقيقة</option>
-          <option value="medium">105 - 140 دقيقة</option>
-          <option value="series">مسلسل</option>
+        <label>2. السنة</label>
+        <select id="yearFilter">
+          <option value="all">كل السنوات</option>
+          <option value="1950">الخمسينات</option>
+          <option value="1960">الستينات</option>
+          <option value="1970">السبعينات</option>
+          <option value="1980">الثمانينات</option>
+          <option value="1990">التسعينات</option>
+          <option value="2000">الألفينات</option>
+          <option value="2010">2010s</option>
+          <option value="2020">2020s</option>
         </select>
       </div>
 
@@ -1435,7 +1440,7 @@
 
     function applyFilters(targetPage) {
       const mood = document.getElementById("moodFilter").value;
-      const time = document.getElementById("timeFilter").value;
+      const year = document.getElementById("yearFilter").value;
       const type = document.getElementById("typeFilter").value;
       const search = document.getElementById("searchInput").value.trim().toLowerCase();
 
@@ -1443,12 +1448,13 @@
         const matchWatchlist = !showingWatchlistOnly || watchlist.indexOf(item.id) !== -1;
         const matchMenu = menuFilterMatches(item);
         const matchMood = mood === "all" || item.mood === mood;
-        const matchTime = time === "all" || item.timeCategory === time;
+        const itemYear = Number(item.year);
+        const matchYear = year === "all" || (Number.isInteger(itemYear) && itemYear >= Number(year) && itemYear < Number(year) + 10);
         const matchType = type === "all" || item.type === type;
         const matchSearch = !search ||
           item.title.toLowerCase().indexOf(search) !== -1 ||
           item.description.toLowerCase().indexOf(search) !== -1;
-        return matchWatchlist && matchMenu && matchMood && matchTime && matchType && matchSearch;
+        return matchWatchlist && matchMenu && matchMood && matchYear && matchType && matchSearch;
       });
 
       document.getElementById("sectionTitle").textContent = showingWatchlistOnly
@@ -1460,7 +1466,7 @@
 
     function resetFilters() {
       document.getElementById("moodFilter").value = "all";
-      document.getElementById("timeFilter").value = "all";
+      document.getElementById("yearFilter").value = "all";
       document.getElementById("typeFilter").value = "all";
       document.getElementById("searchInput").value = "";
       showingWatchlistOnly = false;
