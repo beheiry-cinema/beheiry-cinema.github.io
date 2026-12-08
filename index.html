@@ -1359,7 +1359,11 @@
     // والتصميم زي ما هو. للرجوع: خلي SHOW_DOWNLOADS = true واعمل كوميت، وكل اللينكات ترجع تظهر.
     const SHOW_DOWNLOADS = false;
     // لينكات المنصات الرسمية اللي اتأكدنا منها. الشكل: { "<id>": { name: "شاهد", url: "https://..." } }
-    const PLATFORM_LINKS = {};
+    const PLATFORM_LINKS = {
+      "1796800002000": { name: "شاهد", url: "https://shahid.mbc.net/ar/series/%D8%AC%D8%B9%D9%81%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%AF%D8%A9-%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%85-1/season-976582-976583" },
+      "1796800002001": { name: "شاهد", url: "https://shahid.mbc.net/ar/series/%D8%A7%D9%84%D9%85%D8%AF%D8%A7%D8%AD%3A-%D8%A3%D8%B3%D8%B7%D9%88%D8%B1%D8%A9-%D8%A7%D9%84%D8%B9%D8%B4%D9%82-%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%85-3/season-976027-976039" },
+      "1796800002007": { name: "شاهد", url: "https://shahid.mbc.net/ar/series/%D8%AA%D8%AD%D8%AA-%D8%A7%D9%84%D9%88%D8%B5%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%85-1/season-976811-976817" }
+    };
 
     function cardHTML(item) {
       const isSaved = watchlist.indexOf(item.id) !== -1;
