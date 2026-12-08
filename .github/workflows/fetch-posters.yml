@@ -1,0 +1,19 @@
+name: Fetch posters
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download posters
+        run: python3 posters.py
+      - name: Commit posters
+        run: |
+          git config user.name "beheiry-cinema"
+          git config user.email "beheiry-cinema@users.noreply.github.com"
+          git add posters
+          git commit -m "Add local poster images for all works" || echo "nothing to commit"
+          git push
